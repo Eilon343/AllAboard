@@ -35,3 +35,5 @@ crashlytics-build.properties
 
 # Unity Android temporary native build files
 .utmp/
+# Raw Profiler captures (large, local only)
+/ProfilerCaptures/
