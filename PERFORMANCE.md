@@ -98,6 +98,15 @@ After: frame 425, the same moment. `SoundManager.GetHandle` takes 4.86 ms of a 5
 
 ## Textures for Android
 
+**Which textures we picked:** we ranked textures by the memory they take on the phone while the game
+runs (Profiler, Memory module), not by file size in the project. Two larger files are not on the list
+because the game never loads them during play:
+
+- `ICN_IMG_AllAboard.png` (1024×1024) is only the app icon, set in Player Settings. No scene uses it.
+- `Ship_Parts/hull.png` (322×1019) is for the modular ship, which isn't in this build yet. No scene or
+  prefab on this branch uses it. When the modular ship comes in, it gets the same settings
+  (Android ASTC 6×6, Max Size 1024, mipmaps off).
+
 Before, the largest sprites were not compressed at all. Android's default (ETC2) needs width and height
 to be multiples of 4, and these weren't (653, 418, 228), so Unity kept them as raw RGBA32. ASTC has no
 such rule. Commit `8a3cad0`:
