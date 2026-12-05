@@ -8,9 +8,13 @@ public class Bootstrap : MonoBehaviour
     public const string EditorStartSceneKey = "AllAboard.PlayFromBootstrap.StartScene";
     [SerializeField] EconomyConfig economyConfig;
 
+    // Android runs at 30 fps unless told otherwise. See DECISIONS.md (2026-12-01).
+    const int TargetFrameRate = 60;
+
     void Awake()
     {
         DontDestroyOnLoad(gameObject); // Services survives every scene change
+        Application.targetFrameRate = TargetFrameRate;
 
         // Start every service here, in order
         Services.Save = new PlayerPrefsSaveService(); // 1 · save
