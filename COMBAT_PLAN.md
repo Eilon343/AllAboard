@@ -21,7 +21,7 @@ No automated tests: every task is checked by playing in the Editor (Eilon's choi
   Rewards stay in `EconomyConfig`. No numbers in scripts, except ship feel and pilot tuning on the
   components.
 - `Game` may use `Services`; `Services` never uses `Game`. `ShipHealth` stays in `Services`.
-- One MonoBehaviour per file, named after its class, in `Assets/Scripts/Game`.
+- One MonoBehaviour per file, named after its class. Combat scripts in `Assets/Scripts/Game/Combat`.
   Prefabs in `Assets/Prefabs`.
 - Screens save through `Services.Save` (coins key `CoinCounter.Key`), never `PlayerPrefs`.
 - Keep every `.meta` file with its asset. No new top-level folders.
@@ -56,7 +56,7 @@ task that owns it.
 - Modify: `Assets/Scripts/Services/IConfigService.cs`, adding `CombatConfig Combat { get; }`
 - Modify: `Assets/Scripts/Services/ScriptableObjectConfigService.cs`. The constructor takes both
   configs: `ScriptableObjectConfigService(EconomyConfig economyConfig, CombatConfig combatConfig)`
-- Modify: `Assets/Scripts/Game/Boostrap.cs`. Add `[SerializeField] CombatConfig combatConfig`, pass
+- Modify: `Assets/Scripts/Game/Core/Bootstrap.cs`. Add `[SerializeField] CombatConfig combatConfig`, pass
   it to the constructor, and log an error if it is missing (like `economyConfig`)
 - Create: `Assets/Config/CombatConfig.asset` (Create ▸ Game ▸ CombatConfig)
 - Modify: `Assets/Scenes/Bootstrap.unity`. Drag the asset into Bootstrap's Combat Config field
@@ -90,7 +90,7 @@ task that owns it.
 ### Task 2: Combat maths
 
 **Files:**
-- Create: `Assets/Scripts/Game/CombatMath.cs` (a `public static class`, not a MonoBehaviour)
+- Create: `Assets/Scripts/Game/Combat/CombatMath.cs` (a `public static class`, not a MonoBehaviour)
 
 **Interfaces:**
 - Produces:
@@ -130,9 +130,9 @@ range 8, speed 14, max assist 10):
 ### Task 3: Any steering source can drive a ship
 
 **Files:**
-- Create: `Assets/Scripts/Game/SteeringSource.cs`
-- Modify: `Assets/Scripts/Game/ShipWheelInput.cs` (base class, `Steering` property)
-- Modify: `Assets/Scripts/Game/ShipMotor2D.cs` (field type of `_wheel`)
+- Create: `Assets/Scripts/Game/Ship/SteeringSource.cs`
+- Modify: `Assets/Scripts/Game/Ship/ShipWheelInput.cs` (base class, `Steering` property)
+- Modify: `Assets/Scripts/Game/Ship/ShipMotor2D.cs` (field type of `_wheel`)
 
 **Interfaces:**
 - Produces: `public abstract class SteeringSource : MonoBehaviour { public abstract float Steering { get; } }`.
@@ -153,9 +153,9 @@ range 8, speed 14, max assist 10):
 ### Task 4: Cannonballs and their pool
 
 **Files:**
-- Create: `Assets/Scripts/Game/Team.cs` with `public enum Team { Player, Enemy }`
-- Create: `Assets/Scripts/Game/CannonBall.cs`
-- Create: `Assets/Scripts/Game/CannonBallPool.cs`
+- Create: `Assets/Scripts/Game/Combat/Team.cs` with `public enum Team { Player, Enemy }`
+- Create: `Assets/Scripts/Game/Combat/CannonBall.cs`
+- Create: `Assets/Scripts/Game/Combat/CannonBallPool.cs`
 - Create: `Assets/Sprites/Combat/CannonBall.png`, a small dark circle (64×64). Draw it yourself,
   or create it with Assets ▸ Create ▸ 2D ▸ Sprites ▸ Circle.
 - Create: `Assets/Prefabs/CannonBall.prefab`. Components: `SpriteRenderer`, `CircleCollider2D`
@@ -191,8 +191,8 @@ range 8, speed 14, max assist 10):
 ### Task 5: Ships that take hits
 
 **Files:**
-- Create: `Assets/Scripts/Game/ShipCombatant.cs`
-- Modify: `Assets/Scripts/Game/CannonBall.cs` (call `TakeHit`)
+- Create: `Assets/Scripts/Game/Combat/ShipCombatant.cs`
+- Modify: `Assets/Scripts/Game/Combat/CannonBall.cs` (call `TakeHit`)
 - Modify: `Level.unity`. Add `ShipCombatant` (Team Player) to the player ship. Add
   `ShipCombatant` (Team Enemy) to the existing encounter ship, and make sure the encounter ship
   has a `Rigidbody2D` and a non-trigger hull collider.
@@ -224,7 +224,7 @@ range 8, speed 14, max assist 10):
 ### Task 6: Broadsides that fire on their own
 
 **Files:**
-- Create: `Assets/Scripts/Game/Broadside.cs`
+- Create: `Assets/Scripts/Game/Combat/Broadside.cs`
 - Modify: `Level.unity`. Add two child objects on the player ship, `Broadside_Left` and
   `Broadside_Right`, each with two muzzle child transforms placed on that side of the hull.
 
@@ -256,7 +256,7 @@ range 8, speed 14, max assist 10):
 ### Task 7: An enemy that sails and fights
 
 **Files:**
-- Create: `Assets/Scripts/Game/EnemyPilot.cs`
+- Create: `Assets/Scripts/Game/Combat/EnemyPilot.cs`
 - Create: `Assets/Prefabs/EnemyShip.prefab`, built from the encounter ship. It has the ship
   sprite tinted red, `Rigidbody2D`, a hull collider, `ShipMotor2D` (Wheel = its `EnemyPilot`,
   `_maxSpeed` about 6, slower than the player's 8), `EnemyPilot`, `ShipCombatant` (Enemy) and
@@ -291,13 +291,13 @@ range 8, speed 14, max assist 10):
 ### Task 8: The fight from start to end
 
 **Files:**
-- Create: `Assets/Scripts/Game/CombatEncounter.cs`
-- Modify: `Assets/Scripts/Game/EncounterShip.cs`:
+- Create: `Assets/Scripts/Game/Combat/CombatEncounter.cs`
+- Modify: `Assets/Scripts/Game/Encounter/EncounterShip.cs`:
   - it handles only Friendly;
   - it adds `public bool IsResolved => _resolved;`;
   - `ReturnHome` also works when the combat is over.
 - Modify: `Assets/Scripts/Services/EconomyConfig.cs` and the asset: remove `aggressiveWinChance`.
-- Modify: `Assets/Scripts/Game/Broadside.cs` and `EnemyPilot.cs`: remove the temporary `Start`
+- Modify: `Assets/Scripts/Game/Combat/Broadside.cs` and `EnemyPilot.cs`: remove the temporary `Start`
   code from Tasks 6–7.
 - Modify: `Level.unity`. Add a `Combat` object with `CombatEncounter`, and link it.
 
@@ -347,16 +347,16 @@ range 8, speed 14, max assist 10):
 ### Task 9: Make it readable
 
 **Files:**
-- Create: `Assets/Scripts/Game/FiringArcView.cs`. On each player `Broadside`, it draws the arc
+- Create: `Assets/Scripts/Game/Combat/FiringArcView.cs`. On each player `Broadside`, it draws the arc
   outline with a `LineRenderer` (centre, then the arc points, then back to the centre; radius
   `cannonRange`, half-angle `broadsideArcDegrees`). It is faint normally and bright when
   `TargetInArc` is true. It is visible only while the fight is on: Fighting or OutOfRange.
 - Create: `Assets/Scripts/Game/UI/EnemyHealthBar.cs`. It sits on a small world-space Canvas above
   the enemy, with an `Image` of type Filled, fed by `enemy.Health.Changed` like Dor's
   `HpDisplay`. It unsubscribes in `OnDestroy`.
-- Create: `Assets/Scripts/Game/HitFlash.cs`. It tints the ship's `SpriteRenderer` red for 0.1 s
+- Create: `Assets/Scripts/Game/Combat/HitFlash.cs`. It tints the ship's `SpriteRenderer` red for 0.1 s
   when its HP goes down.
-- Create: `Assets/Scripts/Game/SinkEffect.cs`. On `Sunk`, it shrinks and fades the ship over 1.5 s.
+- Create: `Assets/Scripts/Game/Combat/SinkEffect.cs`. On `Sunk`, it shrinks and fades the ship over 1.5 s.
 - Modify: `EnemyShip.prefab` and the player ship in `Level.unity`, to add these components.
 
 - [ ] **Step 1: Write the four components** and add them.
