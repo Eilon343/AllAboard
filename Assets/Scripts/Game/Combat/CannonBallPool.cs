@@ -38,7 +38,7 @@ public class CannonBallPool : MonoBehaviour
     private void TestFire()
     {
         var combat = Services.Config.Combat;
-        Get().Launch(transform.position, Vector2.up, Team.Player, 0,
+        Get().Launch(transform.position, Vector2.up, Team.Player, combat.playerCannonDamage,
             combat.cannonBallSpeed, combat.cannonRange, this);
     }
 }

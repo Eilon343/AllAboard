@@ -38,8 +38,12 @@ public class CannonBall : MonoBehaviour
         // ignore other triggers, like the big encounter circle around the enemy
         if (other.isTrigger) return;
 
-        Debug.Log($"CannonBall hit {other.name}");
-        // Task 5: damage the ship here, then ReturnToPool()
+        Rigidbody2D otherBody = other.attachedRigidbody;
+        if (otherBody == null) return;   // no rigidbody, nothing to do
+        ShipCombatant otherCombatant = otherBody.GetComponent<ShipCombatant>();
+        if (otherCombatant == null || otherCombatant.Team == _team) return;   // no combatant, nothing to do
+        otherCombatant.TakeHit(_damage);
+        ReturnToPool();
     }
 
     private void ReturnToPool()
