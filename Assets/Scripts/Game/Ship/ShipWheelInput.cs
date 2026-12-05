@@ -10,7 +10,7 @@ using UnityEngine.EventSystems;
 /// </summary>
 // Unity ensures this GameObject has a RectTransform (instead of a regular Transform).
 [RequireComponent(typeof(RectTransform))]
-public class ShipWheelInput : MonoBehaviour,
+public class ShipWheelInput : SteeringSource,
     IPointerDownHandler, // Called when a finger/mouse button presses the UI element.
     IDragHandler,        // Called while that pointer drags across the UI.
     IPointerUpHandler    // Called when the pointer is released.
@@ -44,7 +44,7 @@ public class ShipWheelInput : MonoBehaviour,
     /// Read-only access for other scripts.
     /// The '=>' syntax returns the private steering value (equivalent to a getter).
     /// </summary>
-    public float Steering => steering;
+    public override float Steering => steering;
 
     /// <summary>Accumulated visual wheel angle in degrees (can exceed 360).</summary>
     public float CurrentAngle => currentAngle;

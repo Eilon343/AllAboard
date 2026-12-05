@@ -10,8 +10,8 @@ using UnityEngine;
 public sealed class ShipMotor2D : MonoBehaviour
 {
     [Header("Input")]
-    [Tooltip("UI ShipWheelInput. Read its Steering value; never move the wheel here.")]
-    [SerializeField] private ShipWheelInput _wheel;
+    [Tooltip("Anything that steers: the UI wheel or an AI pilot.")]
+    [SerializeField] private SteeringSource _wheel;
 
     [Header("Steering Feel")]
     [Tooltip("Nonlinear response. Larger values make small wheel turns useful.")]
