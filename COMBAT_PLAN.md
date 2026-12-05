@@ -234,7 +234,7 @@ range 8, speed 14, max assist 10):
   - `public enum Side { Left, Right }`, `[SerializeField] ShipCombatant owner`, `[SerializeField] Side side`,
     `[SerializeField] Transform[] muzzles`, `[SerializeField] CannonBallPool pool`.
   - `public ShipCombatant Target { get; set; }`, `public bool Firing { get; set; }`,
-    `public bool TargetInArc { get; private set; }` (Task 10 uses it).
+    `public bool TargetInArc { get; private set; }`.
   - The side normal is `owner.transform.right` for Right and `-owner.transform.right` for Left.
   - The numbers come from `Services.Config.Combat` by `owner.Team`: Player uses `playerReloadSeconds`,
     `playerCannonDamage` and `aimAssistDegrees`. Enemy uses `enemyReloadSeconds`,
@@ -391,10 +391,9 @@ camera zooms out and frames both ships; when it ends, it goes back.
 ### Task 10: Make it readable
 
 **Files:**
-- Create: `Assets/Scripts/Game/Combat/FiringArcView.cs`. On each player `Broadside`, it draws the arc
-  outline with a `LineRenderer` (centre, then the arc points, then back to the centre; radius
-  `cannonRange`, half-angle `broadsideArcDegrees`). It is faint normally and bright when
-  `TargetInArc` is true. It is visible only while the fight is on: Fighting or OutOfRange.
+- ~~`FiringArcView`~~: dropped. Tried as a full-range outline (thin lines that crossed the whole
+  screen) and as a short filled wedge; neither looked good, so V1 has no arc indicator. The
+  volleys themselves show which side fires.
 - Create: `Assets/Scripts/Game/UI/EnemyHealthBar.cs`. It sits on a small world-space Canvas above
   the enemy, with an `Image` of type Filled, fed by `enemy.Health.Changed` like Dor's
   `HpDisplay`. It unsubscribes in `OnDestroy`.
@@ -403,11 +402,10 @@ camera zooms out and frames both ships; when it ends, it goes back.
 - Create: `Assets/Scripts/Game/Combat/SinkEffect.cs`. On `Sunk`, it shrinks and fades the ship over 1.5 s.
 - Modify: `EnemyShip.prefab` and the player ship in `Level.unity`, to add these components.
 
-- [ ] **Step 1: Write the four components** and add them.
-- [ ] **Step 2: Play.** During a fight the arcs show and brighten when the enemy is beside you,
-  the enemy bar goes down, hits flash, and a sunk ship fades away. Back mid-fight, then a new
-  run: no errors.
-- [ ] **Step 3: Commit** `feat: combat readability (arcs, enemy HP, hit flash, sinking)`
+- [x] **Step 1: Write the three components** and add them.
+- [x] **Step 2: Play.** During a fight the enemy bar goes down, hits flash, and a sunk ship fades
+  away. Back mid-fight, then a new run: no errors.
+- [x] **Step 3: Commit** `feat: hit flash and sinking effect`, `feat: enemy health bar`
 
 ---
 
