@@ -296,10 +296,15 @@ range 8, speed 14, max assist 10):
 
 **Files:**
 - Create: `Assets/Scripts/Game/Combat/CombatEncounter.cs`
+- Create: `Assets/Scripts/Game/UI/EncounterResultUI.cs`, on `PNL_Result`. The one place that
+  writes and shows the result popup, used by both the Friendly encounter and the fight:
+  `public void Show(string choice, bool won, int stageReward, int plunderReward)` sets the text
+  (same style as today) and activates the panel. It does not touch coins.
 - Modify: `Assets/Scripts/Game/Encounter/EncounterShip.cs`:
-  - it handles only Friendly;
+  - it handles only Friendly, and shows its result through `EncounterResultUI`;
   - it adds `public bool IsResolved => _resolved;`;
-  - `ReturnHome` also works when the combat is over.
+  - `ReturnHome` is removed: `BTN_ReturnHome` calls `ScreenFlow.Home` (on `SCRPT_SceneFlow`) directly, because the result
+    panel only shows once the encounter or fight is over.
 - Modify: `Assets/Scripts/Services/EconomyConfig.cs` and the asset: remove `aggressiveWinChance`.
 - Modify: `Assets/Scripts/Game/Combat/Broadside.cs` and `EnemyPilot.cs`: remove the temporary `Start`
   code from Tasks 6–7.
@@ -309,7 +314,7 @@ range 8, speed 14, max assist 10):
 - `CombatEncounter`:
   - References: `ShipCombatant player, enemy`, `Broadside[] playerBroadsides, enemyBroadsides`,
     `EnemyPilot pilot`, `Toggle modeToggle` (isOn = Friendly), `EncounterShip encounterShip`,
-    `GameObject resultPanel`, `TMP_Text resultText`, `CoinCounter coinCounter`.
+    `EncounterResultUI resultUI`, `CoinCounter coinCounter`.
   - `public enum State { Idle, Fighting, OutOfRange, Over }`, `public State Current { get; private set; }`.
   - `Update` (does nothing in `Over`):
     - **Idle:** if Aggressive (`!modeToggle.isOn`), `!encounterShip.IsResolved` and distance ≤
@@ -323,9 +328,8 @@ range 8, speed 14, max assist 10):
       back to Idle.
   - It listens to `enemy.Sunk` → Win, and `player.Sunk` → Lose. Both go through one `End(bool won)`,
     which runs only if not already `Over` (Review Focus 3). It unsubscribes in `OnDestroy`.
-  - **Win:** add `coinsPerLevel + plunderReward` to `CoinCounter.Key` through `Services.Save`,
-    call `coinCounter.Show()`, and show the result panel with the same text style as today
-    (`Aggressive encounter / WIN / Stage reward / Plunder reward / +N coins`).
+  - **Win:** `coinCounter.Add(coinsPerLevel + plunderReward)` (it saves through `Services.Save`
+    and refreshes the HUD), then `resultUI.Show("Aggressive", true, coinsPerLevel, plunderReward)`.
   - **Lose:** no coins; the result shows LOSE.
   - **Both:** stop all firing and set `Hunting = false`.
 - `EncounterShip.OnTriggerEnter2D`: return early unless the toggle is on Friendly and the combat
