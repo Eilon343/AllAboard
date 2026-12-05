@@ -13,7 +13,7 @@ A few decisions we made while putting together the first version of **All Aboard
 
 **AI:** Read the Profiler numbers from the phone and explained the 30 fps default on Android. We chose 60.
 
-**Who:** Eilon.
+**Who:** Eilon and Dor.
 
 ## 2026-11-27 — Shared Ship Health and Hull-Based HUD
 
