@@ -169,10 +169,8 @@ Today HP that reaches 0 stays at 0 forever; this fixes it.
 
 ## Testing
 
-- Edit Mode tests for the pure parts: in-arc check, aim-assist rotation, `ShipHealth` damage.
-  The maths lives in a plain static class (`CombatMath`) so it can be tested. Tests go in a new
-  test assembly `Assets/Scripts/Tests/EditMode` (`Tests.EditMode.asmdef`, referencing `Game` and
-  `Services`); existing assembly references are not changed (builder's call).
+- No automated tests (Eilon's choice): every task is checked by playing in the Editor. The maths
+  still lives in a plain static class (`CombatMath`) so it stays easy to read and check by hand.
 - Play from Bootstrap: start Aggressive, fight, win once and lose once; check coins (+25 on a win,
   0 on a loss) and that HP is full again on the next run.
 - Profiler on the phone during a fight: still 60 fps. Real-device testing is Eilon's to mark done.

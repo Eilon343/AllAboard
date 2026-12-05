@@ -8,11 +8,10 @@ cannons, cannonballs with aim assist, an enemy that fights back, and win / lose 
 
 **Architecture:** Small components that both ships share (`ShipCombatant`, `Broadside`,
 `CannonBall`), an `EnemyPilot` that drives the same `ShipMotor2D` as the player, and one
-`CombatEncounter` that runs the fight. All the maths sits in a static `CombatMath` class with
-Edit Mode tests.
+`CombatEncounter` that runs the fight. All the maths sits in a static `CombatMath` class.
+No automated tests: every task is checked by playing in the Editor (Eilon's choice).
 
-**Tech Stack:** Unity 6000.6.7f1, C#, URP 2D, `Rigidbody2D` physics, uGUI + TextMeshPro, Unity
-Test Framework (Edit Mode).
+**Tech Stack:** Unity 6000.6.7f1, C#, URP 2D, `Rigidbody2D` physics, uGUI + TextMeshPro.
 
 **Spec:** [COMBAT_DESIGN.md](COMBAT_DESIGN.md)
 
@@ -37,25 +36,23 @@ Things no task's main test covers, but that would hurt a player. Each one has a 
 task that owns it.
 
 1. **A ball hits the enemy's encounter trigger** (the big circle around it) and counts as a hit
-   from far away. Balls must ignore trigger colliders. (Task 5)
+   from far away. Balls must ignore trigger colliders. (Task 4)
 2. **Leaving the Level mid-fight and coming back.** The player's `ShipHealth` lives across scenes.
    Any `Changed` handler that isn't removed in `OnDestroy` fires on a destroyed object and throws
-   `MissingReferenceException`. (Tasks 6, 9, 10)
+   `MissingReferenceException`. (Tasks 5, 8, 9)
 3. **Both ships reach 0 HP close together, or a ball lands after a ship sank.** The result must
-   show once and coins must be saved once. (Tasks 6, 9)
+   show once and coins must be saved once. (Tasks 5, 8)
 4. **The escape timer after coming back in range.** It must reset, so 3 s away, back in range,
-   then 3 s away again does not count as an escape. (Task 9)
-5. **A ship's own cannonballs hitting itself** when they spawn inside its collider. (Task 5)
+   then 3 s away again does not count as an escape. (Task 8)
+5. **A ship's own cannonballs hitting itself** when they spawn inside its collider. (Task 4)
 
 ---
 
-### Task 1: Combat numbers and the test assembly
+### Task 1: Combat numbers
 
 **Files:**
 - Modify: `Assets/Scripts/Services/EconomyConfig.cs` (new Combat header at the end)
-- Modify: `Assets/Config/EconomyConfig.asset` (fill in the values in the Inspector)
-- Create: `Assets/Scripts/Tests/EditMode/Tests.EditMode.asmdef`
-- Create: `Assets/Scripts/Tests/EditMode/EconomyConfigTests.cs`
+- Modify: `Assets/Config/EconomyConfig.asset` (saved with the new values)
 
 **Interfaces:**
 - Produces (public fields on `EconomyConfig`): `float engageRange = 9`,
@@ -64,103 +61,57 @@ task that owns it.
   `float playerReloadSeconds = 1.6f`, `int playerCannonDamage = 8`, `float aimAssistDegrees = 10`,
   `int enemyMaxHp = 80`, `float enemyReloadSeconds = 2.2f`, `int enemyCannonDamage = 6`.
 
-- [ ] **Step 1: Create the test assembly** `Tests.EditMode.asmdef`:
-
-```json
-{
-    "name": "Tests.EditMode",
-    "references": ["Game", "Services", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
-    "includePlatforms": ["Editor"],
-    "overrideReferences": true,
-    "precompiledReferences": ["nunit.framework.dll"],
-    "autoReferenced": false,
-    "defineConstraints": ["UNITY_INCLUDE_TESTS"]
-}
-```
-
-- [ ] **Step 2: Write the failing test** `EconomyConfigTests.CombatDefaultsMatchDesign`:
-
-```csharp
-var c = ScriptableObject.CreateInstance<EconomyConfig>();
-Assert.AreEqual(9f, c.engageRange);
-Assert.AreEqual(14f, c.disengageRange);
-Assert.AreEqual(5f, c.escapeSeconds);
-Assert.AreEqual(80, c.enemyMaxHp);
-Assert.AreEqual(2, c.cannonsPerSide);
-```
-
-- [ ] **Step 3: Run it.** Window ▸ General ▸ Test Runner ▸ EditMode ▸ Run All.
-  Expected: it does not compile (`engageRange` doesn't exist yet).
-- [ ] **Step 4: Add the 13 fields** to `EconomyConfig` under `[Header("Combat")]`, with the
-  defaults above. Leave `aggressiveWinChance` for now; Task 9 removes it.
-- [ ] **Step 5: Run the tests.** Expected: PASS.
-- [ ] **Step 6:** Select `Assets/Config/EconomyConfig.asset` and check that the Combat values show
-  the defaults. A field added to an existing asset gets its default on load, but save the asset
-  (Ctrl+S) so the values are written into the file.
-- [ ] **Step 7: Commit** `feat: combat numbers in EconomyConfig`
+- [ ] **Step 1: Add the 13 fields** to `EconomyConfig` under `[Header("Combat")]`, with the
+  defaults above. Leave `aggressiveWinChance` for now; Task 8 removes it.
+- [ ] **Step 2: Check it compiles.** Back in Unity: no red errors in the Console.
+- [ ] **Step 3: Check the asset.** Select `Assets/Config/EconomyConfig.asset`: the Combat section
+  shows the 13 values. Save (Ctrl+S) so they are written into the file. `git diff` shows the new
+  lines in `EconomyConfig.asset`.
+- [ ] **Step 4: Commit** `feat: combat numbers in EconomyConfig`
 
 ---
 
-### Task 2: In-arc check
+### Task 2: Combat maths
 
 **Files:**
 - Create: `Assets/Scripts/Game/CombatMath.cs` (a `public static class`, not a MonoBehaviour)
-- Create: `Assets/Scripts/Tests/EditMode/CombatMathTests.cs`
 
 **Interfaces:**
-- Produces: `public static bool IsInArc(Vector2 shipPosition, Vector2 sideNormal,
-  Vector2 targetPosition, float halfArcDegrees, float range)`. It returns true when the target is
-  within `range` of the ship and at most `halfArcDegrees` from `sideNormal`.
+- Produces:
+  - `public static bool IsInArc(Vector2 shipPosition, Vector2 sideNormal, Vector2 targetPosition,
+    float halfArcDegrees, float range)`: true when the target is within `range` of the ship and at
+    most `halfArcDegrees` from `sideNormal`. Hint: `Vector2.Distance` and `Vector2.Angle`.
+  - `public static Vector2 AssistDirection(Vector2 baseDirection, Vector2 muzzlePosition,
+    Vector2 targetPosition, Vector2 targetVelocity, float ballSpeed, float maxAssistDegrees)`:
+    returns a normalized direction. The algorithm:
+    1. Predict where the target will be: `flightTime = distance / ballSpeed`, then
+       `predicted = targetPosition + targetVelocity * flightTime`.
+    2. Take the signed angle from `baseDirection` to `predicted - muzzlePosition`
+       (`Vector2.SignedAngle`).
+    3. Clamp that angle to ±`maxAssistDegrees`, then rotate `baseDirection` by the clamped angle
+       (`Quaternion.Euler(0, 0, angle) * baseDirection`).
 
-- [ ] **Step 1: Write the failing tests.** Ship at `(0,0)`, `sideNormal` `(1,0)`, half-arc 35,
-  range 8:
-  - `TargetStraightOut_IsInArc`: target `(5,0)` → true
-  - `TargetInsideArc_IsInArc`: target `(5,2)` (about 22°) → true
-  - `TargetAt45Degrees_IsNotInArc`: target `(5,5)` → false
-  - `TargetTooFar_IsNotInArc`: target `(9,0)` → false
-  - `TargetInFront_IsNotInArc`: target `(0,5)` → false
-- [ ] **Step 2: Run them.** Expected: it doesn't compile.
-- [ ] **Step 3: Write `IsInArc`.** Hint: `Vector2.Distance` for the range and `Vector2.Angle`
-  between `sideNormal` and `targetPosition - shipPosition` for the arc.
-- [ ] **Step 4: Run them.** Expected: 5 PASS.
-- [ ] **Step 5: Commit** `feat: CombatMath in-arc check`
+Worked examples to check your code by hand (ship/muzzle at `(0,0)`, side `(1,0)`, half-arc 35,
+range 8, speed 14, max assist 10):
+
+| Call | Expected |
+|---|---|
+| `IsInArc` target `(5,0)` | true |
+| `IsInArc` target `(5,2)` (about 22°) | true |
+| `IsInArc` target `(5,5)` (45°) | false |
+| `IsInArc` target `(9,0)` (too far) | false |
+| `IsInArc` target `(0,5)` (in front) | false |
+| `AssistDirection` target 30° off, standing still | turned 10° (the max) |
+| `AssistDirection` target `(6,0)` moving `(0,2)` | turned about 8° (leads it) |
+
+- [ ] **Step 1: Write `CombatMath`.**
+- [ ] **Step 2: Check it compiles.** No errors in the Console. The real check is in play in Task 6,
+  when the broadsides use it.
+- [ ] **Step 3: Commit** `feat: CombatMath for firing arcs and aim assist`
 
 ---
 
-### Task 3: Aim assist
-
-**Files:**
-- Modify: `Assets/Scripts/Game/CombatMath.cs`
-- Modify: `Assets/Scripts/Tests/EditMode/CombatMathTests.cs`
-
-**Interfaces:**
-- Produces: `public static Vector2 AssistDirection(Vector2 baseDirection, Vector2 muzzlePosition,
-  Vector2 targetPosition, Vector2 targetVelocity, float ballSpeed, float maxAssistDegrees)`.
-  It returns a normalized direction.
-
-The algorithm:
-1. Predict where the target will be: `flightTime = distance / ballSpeed`, then
-   `predicted = targetPosition + targetVelocity * flightTime`.
-2. Take the signed angle from `baseDirection` to `predicted - muzzlePosition`
-   (`Vector2.SignedAngle`).
-3. Clamp that angle to ±`maxAssistDegrees`, then rotate `baseDirection` by the clamped angle
-   (`Quaternion.Euler(0, 0, angle) * baseDirection`).
-
-- [ ] **Step 1: Write the failing tests.** Base direction `(1,0)`, muzzle `(0,0)`, speed 14,
-  max assist 10. Compare angles with `Vector2.SignedAngle(Vector2.right, result)`, delta 0.01:
-  - `TargetOnLine_NoChange`: target `(5,0)`, velocity 0 → angle 0
-  - `TargetSlightlyOff_AimsAtTarget`: target `6 * (cos 5°, sin 5°)`, velocity 0 → angle 5
-  - `TargetFarOff_ClampedToMax`: target `6 * (cos 30°, sin 30°)`, velocity 0 → angle 10
-  - `MovingTarget_LeadsIt`: target `(6,0)`, velocity `(0,2)` → angle 8.13
-  - `ResultIsNormalized`: any case above → `result.magnitude` is 1 (delta 0.001)
-- [ ] **Step 2: Run them.** Expected: it doesn't compile.
-- [ ] **Step 3: Write `AssistDirection`.**
-- [ ] **Step 4: Run them.** Expected: all CombatMath tests PASS.
-- [ ] **Step 5: Commit** `feat: CombatMath aim assist`
-
----
-
-### Task 4: Any steering source can drive a ship
+### Task 3: Any steering source can drive a ship
 
 **Files:**
 - Create: `Assets/Scripts/Game/SteeringSource.cs`
@@ -178,12 +129,12 @@ The algorithm:
 - [ ] **Step 2: Check the scene.** Open Level, select the player ship, and check that
   `ShipMotor2D ▸ Wheel` still points to the wheel object.
 - [ ] **Step 3: Play from Bootstrap** (Tools ▸ Play From Bootstrap). Steering with the wheel works
-  exactly as before. Run the tests: still green.
+  exactly as before.
 - [ ] **Step 4: Commit** `refactor: ShipMotor2D reads any SteeringSource`
 
 ---
 
-### Task 5: Cannonballs and their pool
+### Task 4: Cannonballs and their pool
 
 **Files:**
 - Create: `Assets/Scripts/Game/Team.cs` with `public enum Team { Player, Enemy }`
@@ -202,7 +153,7 @@ The algorithm:
   - It goes back to the pool after it travels `range`, or after it hits a ship.
   - In `OnTriggerEnter2D(Collider2D other)` it ignores `other.isTrigger` (Review Focus 1). It finds
     `other.attachedRigidbody?.GetComponent<ShipCombatant>()` and ignores its own team (Review
-    Focus 5). Task 6 adds the damage call; for now only `Debug.Log` the name of what it hit.
+    Focus 5). Task 5 adds the damage call; for now only `Debug.Log` the name of what it hit.
 - `CannonBallPool`:
   - `[SerializeField] CannonBall prefab`, `[SerializeField] int size = 24`.
   - `public CannonBall Get()` and `public void Return(CannonBall ball)`.
@@ -216,17 +167,16 @@ The algorithm:
 - [ ] **Step 2: Test in Play.** Right-click the `CannonBallPool` component ▸ Test fire. A ball
   flies up for 8 units, then disappears. Fire 30 times quickly: one warning, no errors.
 - [ ] **Step 3: Check the trigger case.** Move the pool so that a ball flies through the enemy's
-  big encounter circle: nothing is logged, and the ball keeps flying. Task 6 checks real hits.
+  big encounter circle: nothing is logged, and the ball keeps flying. Task 5 checks real hits.
 - [ ] **Step 4: Commit** `feat: pooled cannonballs`
 
 ---
 
-### Task 6: Ships that take hits
+### Task 5: Ships that take hits
 
 **Files:**
 - Create: `Assets/Scripts/Game/ShipCombatant.cs`
 - Modify: `Assets/Scripts/Game/CannonBall.cs` (call `TakeHit`)
-- Create: `Assets/Scripts/Tests/EditMode/ShipHealthTests.cs`
 - Modify: `Level.unity`. Add `ShipCombatant` (Team Player) to the player ship. Add
   `ShipCombatant` (Team Enemy) to the existing encounter ship, and make sure the encounter ship
   has a `Rigidbody2D` and a non-trigger hull collider.
@@ -245,25 +195,17 @@ The algorithm:
     ship's `ShipMotor2D`, zeroes the velocity and invokes `Sunk` (Review Focus 3).
   - It unsubscribes in `OnDestroy` (Review Focus 2).
 
-- [ ] **Step 1: Write the failing tests** in `ShipHealthTests`. They pin the behaviour that combat
-  relies on:
-  - `Hit_ReducesHp`: `new ShipHealth(80)`, `HitHP(30)` → `CurrentHp` 50
-  - `Hit_StopsAtZero`: `HitHP(100)` → `CurrentHp` 0 and `IsDestroyed` true
-  - `NegativeHit_Ignored`: `HitHP(-5)` → 80
-  - `Restore_FillsUp`: `HitHP(30)`, then `RestoreHP()` → 80
-- [ ] **Step 2: Run them.** They should already PASS, because Dor's class does this. If one
-  fails, stop and tell Claude.
-- [ ] **Step 3: Write `ShipCombatant`**, and call `TakeHit` from `CannonBall`.
-- [ ] **Step 4: Test in Play.** Test-fire balls into the enemy (move the pool next to it). Each
+- [ ] **Step 1: Write `ShipCombatant`**, and call `TakeHit` from `CannonBall`.
+- [ ] **Step 2: Test in Play.** Test-fire balls into the enemy (move the pool next to it). Each
   hit drops its HP by 8. Log it in `TakeHit` and remove the log afterwards. At 0, `Sunk` fires
   once.
-- [ ] **Step 5: Test leaving.** Go Home with Back mid-test, start a Level again: no
+- [ ] **Step 3: Test leaving.** Go Home with Back mid-test, start a Level again: no
   `MissingReferenceException`, and the player HP is full.
-- [ ] **Step 6: Commit** `feat: ShipCombatant takes cannon hits`
+- [ ] **Step 4: Commit** `feat: ShipCombatant takes cannon hits`
 
 ---
 
-### Task 7: Broadsides that fire on their own
+### Task 6: Broadsides that fire on their own
 
 **Files:**
 - Create: `Assets/Scripts/Game/Broadside.cs`
@@ -276,7 +218,7 @@ The algorithm:
   - `public enum Side { Left, Right }`, `[SerializeField] ShipCombatant owner`, `[SerializeField] Side side`,
     `[SerializeField] Transform[] muzzles`, `[SerializeField] CannonBallPool pool`.
   - `public ShipCombatant Target { get; set; }`, `public bool Firing { get; set; }`,
-    `public bool TargetInArc { get; private set; }` (Task 10 uses it).
+    `public bool TargetInArc { get; private set; }` (Task 9 uses it).
   - The side normal is `owner.transform.right` for Right and `-owner.transform.right` for Left.
   - The numbers come from `Economy` by `owner.Team`: Player uses `playerReloadSeconds`,
     `playerCannonDamage` and `aimAssistDegrees`. Enemy uses `enemyReloadSeconds`,
@@ -288,14 +230,14 @@ The algorithm:
   - No volley if `owner.IsSunk`.
 
 - [ ] **Step 1: Write `Broadside`.** For this task only, set `Firing = true` and point `Target`
-  at the enemy in `Start`; Task 9 takes that over.
+  at the enemy in `Start`; Task 8 takes that over.
 - [ ] **Step 2: Test in Play.** Sail so the enemy is beside you: two balls fly towards it every
   1.6 s and hit. With the enemy in front of you, nothing fires. Sink it: firing stops.
 - [ ] **Step 3: Commit** `feat: broadsides fire automatically`
 
 ---
 
-### Task 8: An enemy that sails and fights
+### Task 7: An enemy that sails and fights
 
 **Files:**
 - Create: `Assets/Scripts/Game/EnemyPilot.cs`
@@ -330,7 +272,7 @@ The algorithm:
 
 ---
 
-### Task 9: The fight from start to end
+### Task 8: The fight from start to end
 
 **Files:**
 - Create: `Assets/Scripts/Game/CombatEncounter.cs`
@@ -340,7 +282,7 @@ The algorithm:
   - `ReturnHome` also works when the combat is over.
 - Modify: `Assets/Scripts/Services/EconomyConfig.cs` and the asset: remove `aggressiveWinChance`.
 - Modify: `Assets/Scripts/Game/Broadside.cs` and `EnemyPilot.cs`: remove the temporary `Start`
-  code from Tasks 7–8.
+  code from Tasks 6–7.
 - Modify: `Level.unity`. Add a `Combat` object with `CombatEncounter`, and link it.
 
 **Interfaces:**
@@ -372,8 +314,7 @@ The algorithm:
 
 - [ ] **Step 1: Write `CombatEncounter`**, change `EncounterShip`, remove `aggressiveWinChance`,
   and link the scene.
-- [ ] **Step 2: Run the tests.** Expected: still green.
-- [ ] **Step 3: Play from Bootstrap.** Check each of these:
+- [ ] **Step 2: Play from Bootstrap.** Check each of these:
   - **Win:** Aggressive, fight, sink the enemy → WIN panel, +25 coins on Home.
   - **Lose:** let it sink you → LOSE panel, coins unchanged.
   - **Next run:** HP is full again.
@@ -383,11 +324,11 @@ The algorithm:
   - **Friendly:** the Friendly popup works as before, and after it resolves Aggressive never starts
     a fight.
   - **Back mid-fight:** go Home with Back, then start a new Level → no errors.
-- [ ] **Step 4: Commit** `feat: CombatEncounter runs the fight`
+- [ ] **Step 3: Commit** `feat: CombatEncounter runs the fight`
 
 ---
 
-### Task 10: Make it readable
+### Task 9: Make it readable
 
 **Files:**
 - Create: `Assets/Scripts/Game/FiringArcView.cs`. On each player `Broadside`, it draws the arc
@@ -410,7 +351,7 @@ The algorithm:
 
 ---
 
-### Task 11: Tune, test on the phone, document
+### Task 10: Tune, test on the phone, document
 
 - [ ] **Step 1: Play 5 fights.** Tune the Combat values in the `EconomyConfig` asset (not in code)
   until a fight takes 20–60 s, good steering usually wins, and you can always dodge. Write down
