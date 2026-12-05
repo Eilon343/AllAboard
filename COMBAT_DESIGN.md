@@ -118,8 +118,10 @@ not set up. The enemy gets no assist (or a smaller one) so the player can dodge.
 
 ### Numbers
 
-Every combat number is a new field under a **Combat** header in `EconomyConfig`, filled in on
-`Assets/Config/EconomyConfig.asset` (AGENTS.md: numbers never live in scripts):
+Every combat number is a field in a new ScriptableObject **`CombatConfig`** (in `Services`, next to
+`EconomyConfig`), read through `Services.Config.Combat` and filled in on `Assets/Config/CombatConfig.asset`.
+Economy numbers match the economy sheet; combat numbers are tuning, so they get their own asset.
+Rewards stay in `EconomyConfig`. (AGENTS.md: numbers never live in scripts):
 
 | Field | Starting value | Meaning |
 |---|---|---|
@@ -160,7 +162,7 @@ Today HP that reaches 0 stays at 0 forever; this fixes it.
 ## Constraints
 
 - Unity 6000.6.7f1, URP 2D, portrait, one thumb, Android. 60 fps target.
-- AGENTS.md rules: `Game` may use `Services`, never the reverse; numbers in `EconomyConfig`;
+- AGENTS.md rules: `Game` may use `Services`, never the reverse; economy numbers in `EconomyConfig`, combat tuning in `CombatConfig`;
   no new top-level folders; `.meta` files kept; screens save through `Services.Save`.
 - **Dor's `feature/modular-ship-parts` also changes `Level.unity` heavily.** We start now on
   `develop` and keep scene edits small; broadsides can later fire from Dor's cannon sockets. Agree with Dor

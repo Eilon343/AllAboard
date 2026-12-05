@@ -17,8 +17,8 @@ No automated tests: every task is checked by playing in the Editor (Eilon's choi
 
 ## Global Constraints
 
-- Every combat number is a field in `EconomyConfig` (Combat header), read through
-  `Services.Config.Economy`. No numbers in scripts, except ship feel and pilot tuning on the
+- Every combat number is a field in `CombatConfig`, read through `Services.Config.Combat`.
+  Rewards stay in `EconomyConfig`. No numbers in scripts, except ship feel and pilot tuning on the
   components.
 - `Game` may use `Services`; `Services` never uses `Game`. `ShipHealth` stays in `Services`.
 - One MonoBehaviour per file, named after its class, in `Assets/Scripts/Game`.
@@ -48,26 +48,42 @@ task that owns it.
 
 ---
 
-### Task 1: Combat numbers
+### Task 1: CombatConfig
 
 **Files:**
-- Modify: `Assets/Scripts/Services/EconomyConfig.cs` (new Combat header at the end)
-- Modify: `Assets/Config/EconomyConfig.asset` (saved with the new values)
+- Create: `Assets/Scripts/Services/CombatConfig.cs`, a ScriptableObject like `EconomyConfig`,
+  with `[CreateAssetMenu(menuName = "Game/CombatConfig")]`
+- Modify: `Assets/Scripts/Services/IConfigService.cs`, adding `CombatConfig Combat { get; }`
+- Modify: `Assets/Scripts/Services/ScriptableObjectConfigService.cs`. The constructor takes both
+  configs: `ScriptableObjectConfigService(EconomyConfig economyConfig, CombatConfig combatConfig)`
+- Modify: `Assets/Scripts/Game/Boostrap.cs`. Add `[SerializeField] CombatConfig combatConfig`, pass
+  it to the constructor, and log an error if it is missing (like `economyConfig`)
+- Create: `Assets/Config/CombatConfig.asset` (Create ▸ Game ▸ CombatConfig)
+- Modify: `Assets/Scenes/Bootstrap.unity`. Drag the asset into Bootstrap's Combat Config field
+- Modify: `DECISIONS.md`. Add an entry on why combat tuning has its own config
 
 **Interfaces:**
-- Produces (public fields on `EconomyConfig`): `float engageRange = 9`,
-  `float disengageRange = 14`, `float escapeSeconds = 5`, `float cannonRange = 8`,
-  `float cannonBallSpeed = 14`, `float broadsideArcDegrees = 35`, `int cannonsPerSide = 2`,
-  `float playerReloadSeconds = 1.6f`, `int playerCannonDamage = 8`, `float aimAssistDegrees = 10`,
-  `int enemyMaxHp = 80`, `float enemyReloadSeconds = 2.2f`, `int enemyCannonDamage = 6`.
+- Produces: `Services.Config.Combat`, with these public fields on `CombatConfig`:
+  `float engageRange = 9`, `float disengageRange = 14`, `float escapeSeconds = 5`,
+  `float cannonRange = 8`, `float cannonBallSpeed = 14`, `float broadsideArcDegrees = 35`,
+  `int cannonsPerSide = 2`, `float playerReloadSeconds = 1.6f`, `int playerCannonDamage = 8`,
+  `float aimAssistDegrees = 10`, `int enemyMaxHp = 80`, `float enemyReloadSeconds = 2.2f`,
+  `int enemyCannonDamage = 6`.
+- Win rewards stay in `EconomyConfig` (`coinsPerLevel`, `plunderReward`).
 
-- [ ] **Step 1: Add the 13 fields** to `EconomyConfig` under `[Header("Combat")]`, with the
-  defaults above. Leave `aggressiveWinChance` for now; Task 8 removes it.
-- [ ] **Step 2: Check it compiles.** Back in Unity: no red errors in the Console.
-- [ ] **Step 3: Check the asset.** Select `Assets/Config/EconomyConfig.asset`: the Combat section
-  shows the 13 values. Save (Ctrl+S) so they are written into the file. `git diff` shows the new
-  lines in `EconomyConfig.asset`.
-- [ ] **Step 4: Commit** `feat: combat numbers in EconomyConfig`
+- [ ] **Step 1: Write `CombatConfig`** with the 13 fields, grouped with `[Header]`s (Ranges,
+  Cannons, Player, Enemy).
+- [ ] **Step 2: Connect it.** Change `IConfigService`, `ScriptableObjectConfigService` and
+  `Bootstrap`. The Console shows no errors.
+- [ ] **Step 3: Create the asset** in `Assets/Config`, and drag it into Bootstrap's field in the
+  Bootstrap scene. Save the scene and the asset.
+- [ ] **Step 4: Play from Bootstrap.** There is no "drag the CombatConfig asset" error, and the game
+  runs as before.
+- [ ] **Step 5: Add a `DECISIONS.md` entry:** "Combat tuning in its own CombatConfig". Options:
+  EconomyConfig / CombatConfig / fields on each component. Why: economy numbers match the economy
+  sheet, while combat numbers are tuning, and keeping them in one asset makes them easy to tune.
+- [ ] **Step 6: Commit.** Code in one commit (`feat: CombatConfig through Services.Config`), and
+  the DECISIONS entry in a second one (`docs: decide CombatConfig`).
 
 ---
 
@@ -190,7 +206,7 @@ range 8, speed 14, max assist 10):
   - `Awake`:
     - Player: `Health = Services.PlayerHealth`, then `Health.RestoreHP()`. This is the "HP full at
       run start" fix.
-    - Enemy: `Health = new ShipHealth(Services.Config.Economy.enemyMaxHp)`.
+    - Enemy: `Health = new ShipHealth(Services.Config.Combat.enemyMaxHp)`.
   - It listens to `Health.Changed`. When `Health.IsDestroyed` it sets `IsSunk` once, disables the
     ship's `ShipMotor2D`, zeroes the velocity and invokes `Sunk` (Review Focus 3).
   - It unsubscribes in `OnDestroy` (Review Focus 2).
@@ -220,7 +236,7 @@ range 8, speed 14, max assist 10):
   - `public ShipCombatant Target { get; set; }`, `public bool Firing { get; set; }`,
     `public bool TargetInArc { get; private set; }` (Task 9 uses it).
   - The side normal is `owner.transform.right` for Right and `-owner.transform.right` for Left.
-  - The numbers come from `Economy` by `owner.Team`: Player uses `playerReloadSeconds`,
+  - The numbers come from `Services.Config.Combat` by `owner.Team`: Player uses `playerReloadSeconds`,
     `playerCannonDamage` and `aimAssistDegrees`. Enemy uses `enemyReloadSeconds`,
     `enemyCannonDamage` and an assist of 0. Both use `cannonRange`, `cannonBallSpeed`,
     `broadsideArcDegrees` and `cannonsPerSide`.
@@ -353,7 +369,7 @@ range 8, speed 14, max assist 10):
 
 ### Task 10: Tune, test on the phone, document
 
-- [ ] **Step 1: Play 5 fights.** Tune the Combat values in the `EconomyConfig` asset (not in code)
+- [ ] **Step 1: Play 5 fights.** Tune the values in the `CombatConfig` asset (not in code)
   until a fight takes 20–60 s, good steering usually wins, and you can always dodge. Write down
   the final values.
 - [ ] **Step 2: Build to the phone.** Play a fight with the Profiler attached: it holds 60 fps,
