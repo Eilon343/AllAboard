@@ -3,6 +3,18 @@
 
 A few decisions we made while putting together the first version of **All Aboard!**. We're keeping this log short and adding to it as we actually make choices.
 
+## 2026-12-05 — Combat tuning in its own CombatConfig
+
+**Options:** Add the combat numbers to `EconomyConfig` / a new `CombatConfig` ScriptableObject / serialized fields on each combat component (`Broadside`, the enemy prefab).
+
+**Chose:** A new **`CombatConfig`** (`Assets/Config/CombatConfig.asset`), read through `Services.Config.Combat` like `EconomyConfig`. It holds ranges, cannon, player and enemy values (engage range, reload, damage, enemy HP, aim assist). Win rewards stay in `EconomyConfig` (`coinsPerLevel`, `plunderReward`).
+
+**Why:** `EconomyConfig` matches our economy sheet: rewards, prices and the upgrade curve. Combat numbers are tuning, not economy, and would make it hard to compare the asset with the sheet. One asset for all combat values keeps tuning in one place, with no code changes. Fields on each component would scatter the numbers across prefabs and make a fight hard to balance. Trade-off: one more asset to assign in the Bootstrap scene.
+
+**AI:** Claude pointed out that the plan had put combat numbers in `EconomyConfig` and laid out the three options. I chose `CombatConfig`.
+
+**Who:** Eilon.
+
 ## 2026-12-05 — One working branch: develop
 
 **Options:** Keep merging features into each `milestone-N` / work on `main` / work on `develop` and keep `main` stable.
