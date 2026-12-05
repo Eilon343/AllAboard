@@ -3,6 +3,18 @@
 
 A few decisions we made while putting together the first version of **All Aboard!**. We're keeping this log short and adding to it as we actually make choices.
 
+## 2026-12-05 — One folder per system for game scripts
+
+**Options:** Keep every game script flat in `Assets/Scripts/Game` / one folder per system inside `Game` / a separate assembly per system.
+
+**Chose:** One folder per system inside `Game`: `Core`, `Ship`, `World`, `Encounter`, `Combat`, `UI` and `Debug`. `Boostrap.cs` is renamed to `Bootstrap.cs` to match its class. The empty `Assets/Scripts/Wheel_Interaction` folder is removed.
+
+**Why:** Combat adds about ten scripts, and a flat folder was already hard to read. Folders inside `Game` keep one assembly, so no references change. Scripts were moved with their `.meta` files, so scenes and prefabs keep every link; we checked all scenes and prefabs for missing scripts and played Home and Level. Separate assemblies per system would be more setup than a game this size needs.
+
+**AI:** Claude proposed the layout, moved the files and checked the scenes. I approved it.
+
+**Who:** Eilon.
+
 ## 2026-12-05 — One working branch: develop
 
 **Options:** Keep merging features into each `milestone-N` / work on `main` / work on `develop` and keep `main` stable.
