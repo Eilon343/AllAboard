@@ -30,7 +30,4 @@ public class EconomyConfig : ScriptableObject
     [Header("Encounter - Fixed Probability V1")]
     [Range(0f, 1f)]
     public float friendlyWinChance = 0.7f;
-
-    [Range(0f, 1f)]
-    public float aggressiveWinChance = 0.45f;
 }

@@ -3,6 +3,18 @@
 
 A few decisions we made while putting together the first version of **All Aboard!**. We're keeping this log short and adding to it as we actually make choices.
 
+## 2026-12-05 — Combat V1: broadside auto-fire
+
+**Options:** A fire button / broadsides that fire on their own when the enemy is beside the ship / keep the old chance roll (`aggressiveWinChance`).
+
+**Chose:** Auto-fire broadsides. Each side fires when the enemy is inside its arc and in range, so the player's job is steering. Cannonballs are real, pooled objects; the player gets a small aim assist (10°), the enemy none. One fight per level. Escape is a real outcome: stay out of range for 5 seconds and the fight ends with no reward. The enemy sails a bit slower than the player (3.5 vs 4) so escape is possible. The camera zooms out during a fight to keep both ships on screen, and the ocean covers the widest zoom. We tried firing-arc markers on the water (lines, then a filled wedge) and dropped them: they cluttered the screen. `EncounterShip` now handles only Friendly, and `aggressiveWinChance` is removed.
+
+**Why:** The game is one thumb on the wheel. A fire button needs a second thumb, and a chance roll gave the player nothing to do. Steering into position is a skill that fits the controls. Aim assist keeps hits fair on a small screen. Escape gives a weak ship a way out instead of a forced loss. A profiler capture on the phone showed combat costs under 0.03 ms a frame with no garbage, so pooling paid off.
+
+**AI:** Claude laid out the options, wrote the plan (`COMBAT_PLAN.md`) and reviewed each task. I wrote most of the code; Claude fixed scripts when I asked, ran the Editor checks and read the profiler capture.
+
+**Who:** Eilon.
+
 ## 2026-12-05 — One folder per system for game scripts
 
 **Options:** Keep every game script flat in `Assets/Scripts/Game` / one folder per system inside `Game` / a separate assembly per system.
@@ -12,6 +24,18 @@ A few decisions we made while putting together the first version of **All Aboard
 **Why:** Combat adds about ten scripts, and a flat folder was already hard to read. Folders inside `Game` keep one assembly, so no references change. Scripts were moved with their `.meta` files, so scenes and prefabs keep every link; we checked all scenes and prefabs for missing scripts and played Home and Level. Separate assemblies per system would be more setup than a game this size needs.
 
 **AI:** Claude proposed the layout, moved the files and checked the scenes. I approved it.
+
+**Who:** Eilon.
+
+## 2026-12-05 — Combat tuning in its own CombatConfig
+
+**Options:** Add the combat numbers to `EconomyConfig` / a new `CombatConfig` ScriptableObject / serialized fields on each combat component (`Broadside`, the enemy prefab).
+
+**Chose:** A new **`CombatConfig`** (`Assets/Config/CombatConfig.asset`), read through `Services.Config.Combat` like `EconomyConfig`. It holds ranges, cannon, player and enemy values (engage range, reload, damage, enemy HP, aim assist). Win rewards stay in `EconomyConfig` (`coinsPerLevel`, `plunderReward`).
+
+**Why:** `EconomyConfig` matches our economy sheet: rewards, prices and the upgrade curve. Combat numbers are tuning, not economy, and would make it hard to compare the asset with the sheet. One asset for all combat values keeps tuning in one place, with no code changes. Fields on each component would scatter the numbers across prefabs and make a fight hard to balance. Trade-off: one more asset to assign in the Bootstrap scene.
+
+**AI:** Claude pointed out that the plan had put combat numbers in `EconomyConfig` and laid out the three options. I chose `CombatConfig`.
 
 **Who:** Eilon.
 

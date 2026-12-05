@@ -23,7 +23,7 @@ public sealed class EndlessOcean2D : MonoBehaviour
     private int _lastCenterY = int.MinValue;
 
     /// <summary>
-    /// Allocate only enough tiles to cover the visible camera area plus one
+    /// Allocate only enough tiles to cover the camera's largest visible area plus one
     /// extra tile on each side. Tiles are reused rather than recreated per frame.
     /// </summary>
     private void Start()
@@ -45,7 +45,13 @@ public sealed class EndlessOcean2D : MonoBehaviour
             return;
         }
 
-        float visibleHeight = 2f * _camera.orthographicSize;
+        // Cover the largest view the camera will reach (it zooms out during a fight),
+        // not only its size right now.
+        float coverSize = _camera.orthographicSize;
+        ShipCameraFollow follow = _camera.GetComponent<ShipCameraFollow>();
+        if (follow != null) coverSize = Mathf.Max(coverSize, follow.MaxSize);
+
+        float visibleHeight = 2f * coverSize;
         float visibleWidth = visibleHeight * _camera.aspect;
         _columns = 2 * Mathf.CeilToInt(visibleWidth / (2f * _tileWidth)) + 3;
         _rows = 2 * Mathf.CeilToInt(visibleHeight / (2f * _tileHeight)) + 3;

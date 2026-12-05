@@ -7,7 +7,7 @@
 ## The game
 
 A one-thumb, hybrid-casual sailing game. Players will steer a ship, choose whether to befriend or attack passing vessels, and use rewards to upgrade their ship across short 1–3 minute runs.
-The current build features a playable sailing and encounter loop, Friendly/Aggressive interactions, persistent coin rewards, HP upgrades, reusable UI prefabs and a shared economy configuration. Combat, advanced sailing physics and procedural world generation are planned for future milestones.
+The current build features a playable sailing and encounter loop, Friendly/Aggressive interactions, persistent coin rewards, HP upgrades, reusable UI prefabs, a shared economy configuration and Combat V1. Advanced sailing physics and procedural world generation are planned for future milestones.
 
 ## Mechanics Lab — Research & Prototyping
 
@@ -35,6 +35,15 @@ The Mechanics Lab is a separate experimental environment. Not all demonstrated m
 **Documentation:** [Decisions](DECISIONS.md) · [Credits](CREDITS.md)
 
 **Integration:** [Milestone 4 gameplay PR #6](https://github.com/Eilon343/AllAboard/pull/6).
+
+## Combat V1
+
+- Aggressive mode starts a real fight with one enemy ship per level.
+- Both ships fire broadsides automatically; the player wins by steering so the enemy is beside them.
+- Real cannonballs, with a small aim assist for the player.
+- Sink the enemy for coins, or escape by staying out of range for a few seconds.
+- The camera zooms out to keep both ships on screen; hit flash, sinking effect and an enemy health bar.
+- Every combat number lives in `CombatConfig`. Design: [COMBAT_DESIGN.md](COMBAT_DESIGN.md).
 
 ## Post-Milestone 4 — Active Development
 
@@ -69,7 +78,7 @@ Available in Unity Editor and Development Builds only.
 - Compass and minimap.
 - Seeded procedural world generation.
 - Wind, sail physics and water rendering.
-- Combat, damage feedback and pirate soundtrack.
+- Combat sounds and pirate soundtrack.
 
 Development continues through feature branches merged into `develop`. Submitted milestone branches remain unchanged.
 
