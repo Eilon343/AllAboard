@@ -77,5 +77,7 @@ architecture. Ship physics, encounters, combat, upgrades and full audio are plan
 - Work on a branch (`feature/…`, `fix/…`) and merge through a pull request. A PR made with AI ends
   with "What the AI did / what I checked"; one written by hand ends with "What I wrote / how I tested it".
 - Every real decision gets a `DECISIONS.md` entry.
-- Milestones: feature branches merge through pull requests into `milestone-N`, the branch we submit.
+- Branches: `develop` is where we work. Feature branches start from `develop` and merge back into it
+  through pull requests. `main` is the stable branch: `develop` merges into it when a milestone is done.
+- Milestones: before a deadline, cut `milestone-N` from `develop` and submit it.
   After the deadline it never changes.

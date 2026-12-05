@@ -3,6 +3,16 @@
 
 A few decisions we made while putting together the first version of **All Aboard!**. We're keeping this log short and adding to it as we actually make choices.
 
+## 2026-12-05 — One working branch: develop
+
+**Options:** Keep merging features into each `milestone-N` / work on `main` / work on `develop` and keep `main` stable.
+
+**Chose:** **`develop`** is the working branch. Features branch off `develop` and merge back through pull requests. `main` gets `develop` when a milestone is done. Each `milestone-N` is cut from `develop` before its deadline and never changes after.
+
+**Why:** Milestone 5 was built on `milestone-4` while Dor's HP and encounter UI went to `develop`, so neither branch had all the game. One working branch keeps us on the same code. We deleted the feature branches that were already merged, and `feature/core-ship-controls`, which was replaced by the wheel in Milestone 4.
+
+**Who:** Eilon.
+
 ## 2026-12-01 — Run at 60 fps
 
 **Options:** Leave Android's default (30 fps) / set `Application.targetFrameRate` to 30 / set it to 60
