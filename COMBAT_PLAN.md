@@ -39,7 +39,7 @@ task that owns it.
    from far away. Balls must ignore trigger colliders. (Task 4)
 2. **Leaving the Level mid-fight and coming back.** The player's `ShipHealth` lives across scenes.
    Any `Changed` handler that isn't removed in `OnDestroy` fires on a destroyed object and throws
-   `MissingReferenceException`. (Tasks 5, 8, 9)
+   `MissingReferenceException`. (Tasks 5, 8, 10)
 3. **Both ships reach 0 HP close together, or a ball lands after a ship sank.** The result must
    show once and coins must be saved once. (Tasks 5, 8)
 4. **The escape timer after coming back in range.** It must reset, so 3 s away, back in range,
@@ -234,7 +234,7 @@ range 8, speed 14, max assist 10):
   - `public enum Side { Left, Right }`, `[SerializeField] ShipCombatant owner`, `[SerializeField] Side side`,
     `[SerializeField] Transform[] muzzles`, `[SerializeField] CannonBallPool pool`.
   - `public ShipCombatant Target { get; set; }`, `public bool Firing { get; set; }`,
-    `public bool TargetInArc { get; private set; }` (Task 9 uses it).
+    `public bool TargetInArc { get; private set; }` (Task 10 uses it).
   - The side normal is `owner.transform.right` for Right and `-owner.transform.right` for Left.
   - The numbers come from `Services.Config.Combat` by `owner.Team`: Player uses `playerReloadSeconds`,
     `playerCannonDamage` and `aimAssistDegrees`. Enemy uses `enemyReloadSeconds`,
@@ -257,12 +257,13 @@ range 8, speed 14, max assist 10):
 
 **Files:**
 - Create: `Assets/Scripts/Game/Combat/EnemyPilot.cs`
-- Create: `Assets/Prefabs/EnemyShip.prefab`, built from the encounter ship. It has the ship
-  sprite tinted red, `Rigidbody2D`, a hull collider, `ShipMotor2D` (Wheel = its `EnemyPilot`,
-  `_maxSpeed` about 6, slower than the player's 8), `EnemyPilot`, `ShipCombatant` (Enemy) and
-  two `Broadside`s. Keep `EncounterShip` and its trigger on it.
-- Modify: `Level.unity`. Replace the encounter ship with an `EnemyShip` instance and re-link the
-  scene references (`EncounterShip` panels, toggle, pool).
+- Create: `Assets/Prefabs/Combat/EncounterShip.prefab`, built from the encounter ship. It has the
+  ship sprite tinted red, `Rigidbody2D`, a hull collider, `ShipMotor2D` (Wheel = its `EnemyPilot`,
+  `_maxSpeed` 3.5 and `_acceleration` 2.5, a little slower than the player's 4 / 2.5 so escape
+  is possible), `EnemyPilot`, `ShipCombatant` (Enemy) and two `Broadside`s. Keep `EncounterShip`
+  and its trigger on it.
+- Modify: `Level.unity`. The encounter ship becomes an instance of that prefab, with its scene
+  references (`EncounterShip` panels, toggle, pool) kept as scene overrides.
 
 **Interfaces:**
 - `EnemyPilot : SteeringSource`:
@@ -270,12 +271,15 @@ range 8, speed 14, max assist 10):
   - `[SerializeField] float preferredDistance = 6`, `[SerializeField] float passiveSteering = 0.15f`.
     These are AI tuning values, so they stay on the component.
   - `public override float Steering`, computed in `Update`:
-    - **Not hunting:** `passiveSteering`, so it circles slowly in place.
-    - **Hunting:** pick a desired direction:
-      - farther than `preferredDistance × 1.3` → towards the target;
-      - closer than `× 0.7` → away from it;
-      - in between → perpendicular to the target, on whichever side the target is already on.
+    - **Not hunting** (or no target, or the target sank): `passiveSteering`, so it circles.
+    - **Hunting:** blend two directions, so it orbits the target instead of charging and fleeing:
+      - `tangent`: perpendicular to the target, on whichever side the target is already on.
         That puts the target at 90° beside it.
+      - plus `dir × Clamp(distanceError × 2, -2, 2)`, with `distanceError =
+        (distance - preferredDistance) / preferredDistance`: it pulls in when too far and pushes
+        out when too close.
+      - A first version switched between three modes (towards / away / side-on). In Play it
+        overshot the middle band and was side-on only 8% of the time; the blend gets about 50%.
     - Then `steering = Mathf.Clamp(-Vector2.SignedAngle(transform.up, desired) / 45f, -1, 1)`.
       The minus sign is there because positive steering turns clockwise.
 
@@ -284,7 +288,7 @@ range 8, speed 14, max assist 10):
 - [ ] **Step 2: Test in Play.** The enemy turns its side to you and fires. You lose HP (the HUD
   goes down). You can dodge by turning. Both ships can sink.
 - [ ] **Step 3: Test passive.** With `Hunting = false`, the enemy circles slowly and never fires.
-- [ ] **Step 4: Commit** `feat: enemy pilot and EnemyShip prefab`
+- [ ] **Step 4: Commit** `feat: enemy pilot and EncounterShip prefab`
 
 ---
 
@@ -344,7 +348,43 @@ range 8, speed 14, max assist 10):
 
 ---
 
-### Task 9: Make it readable
+### Task 9: A camera that keeps both ships on screen
+
+The portrait camera (`orthographicSize` 5) shows only about 4.7 units across, but a broadside
+fight happens 6–8 units to the side, so the enemy is often off screen. While a fight is on, the
+camera zooms out and frames both ships; when it ends, it goes back.
+
+**Files:**
+- Modify: `Assets/Scripts/Game/Ship/ShipCameraFollow.cs`.
+- Modify: `Assets/Scripts/Game/Combat/CombatEncounter.cs`: set the focus when the fight starts,
+  and clear it on escape, win and lose.
+- Modify: `Level.unity`: link the camera in `CombatEncounter`.
+
+**Interfaces:**
+- `ShipCameraFollow`:
+  - `public Transform Focus { get; set; }`: a second thing to keep on screen (null = normal follow).
+  - `[SerializeField] float _combatPadding = 2f` and
+    `[SerializeField, Min(0.01f)] float _zoomSmoothTime = 0.5f`. These are camera feel, so they
+    stay on the component like the other camera fields.
+  - The base size is the camera's `orthographicSize`, read in `Awake`.
+  - With a `Focus`: aim at the midpoint between the ship and the focus (no look-ahead), and grow
+    the size so both fit: `needed = max(|dy| / 2, |dx| / 2 / aspect) + _combatPadding`,
+    `target size = max(base, needed)`.
+  - Without one: today's follow, and the size goes back to the base.
+  - Smooth the size with `Mathf.SmoothDamp` (`_zoomSmoothTime`), the same way the position uses
+    `Vector3.SmoothDamp`.
+- `CombatEncounter`: `[SerializeField] ShipCameraFollow cameraFollow`. It sets
+  `Focus = enemy.transform` when the fight starts, and `null` on escape, win and lose.
+
+- [ ] **Step 1: Change `ShipCameraFollow`**, and set and clear `Focus` in `CombatEncounter`.
+- [ ] **Step 2: Play.** Normal sailing looks the same as before. When the fight starts, the camera
+  zooms out smoothly and both ships stay on screen while you circle. After an escape or a win it
+  zooms back in smoothly. Back mid-fight, then a new run: the camera starts at the normal size.
+- [ ] **Step 3: Commit** `feat: combat camera keeps both ships on screen`
+
+---
+
+### Task 10: Make it readable
 
 **Files:**
 - Create: `Assets/Scripts/Game/Combat/FiringArcView.cs`. On each player `Broadside`, it draws the arc
@@ -367,7 +407,7 @@ range 8, speed 14, max assist 10):
 
 ---
 
-### Task 10: Tune, test on the phone, document
+### Task 11: Tune, test on the phone, document
 
 - [ ] **Step 1: Play 5 fights.** Tune the values in the `CombatConfig` asset (not in code)
   until a fight takes 20–60 s, good steering usually wins, and you can always dodge. Write down

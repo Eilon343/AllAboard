@@ -86,9 +86,9 @@ Eilon chose 3.
   `ShipWheelInput` derives from it (no behaviour change). `ShipMotor2D` reads a
   `SteeringSource` instead of `ShipWheelInput`, so the enemy can use the same motor.
   The field keeps its name so the Level scene reference survives.
-- **`EnemyPilot`** (`SteeringSource`): steers the enemy. Picks the side closer to the player and
-  turns so the player sits near 90° on that side at a preferred distance. Too far → turn towards
-  the player. Too close → turn away. Simple heuristic, no pathfinding.
+- **`EnemyPilot`** (`SteeringSource`): steers the enemy. Orbits the player: sails perpendicular
+  to it (keeping it on the side it is already on) and blends in a pull towards or away from it,
+  by how far it is from the preferred distance. Simple heuristic, no pathfinding.
 - **`ShipCombatant`**: on each ship. Owns a `ShipHealth` (Dor's class: the player's is
   `Services.PlayerHealth`, the enemy creates its own), a team (Player/Enemy) and the
   "sunk" handling (stop the motor, disable firing, sink visual).
@@ -108,6 +108,9 @@ Eilon chose 3.
 - **`FiringArcView`**: draws each player broadside's arc as a faint wedge beside the ship; it
   brightens when the enemy is inside it.
 - **`EnemyHealthBar`**: small world-space bar above the enemy, fed by its `ShipHealth.Changed`.
+- **Combat camera** (in `ShipCameraFollow`): while a fight is on, the camera frames both ships and
+  zooms out as far as it needs to; after the fight it goes back to the normal size. The portrait
+  view is only about 4.7 units wide, narrower than the broadside distances.
 
 ### Aim assist
 
