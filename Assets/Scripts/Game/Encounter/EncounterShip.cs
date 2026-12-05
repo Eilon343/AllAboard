@@ -1,12 +1,11 @@
-using TMPro;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
-/// Handles one temporary ship encounter per level.
-/// The player sails into the trigger, picks Friendly or Aggressive,
-/// sees a random result, and receives a saved coin reward exactly once.
+/// Handles the Friendly encounter, once per level.
+/// The player sails into the trigger on Friendly, sees a random result,
+/// and receives a saved coin reward exactly once.
+/// Aggressive fights are run by CombatEncounter.
 /// </summary>
 [RequireComponent(typeof(CircleCollider2D))]
 public sealed class EncounterShip : MonoBehaviour
@@ -17,33 +16,32 @@ public sealed class EncounterShip : MonoBehaviour
     [Tooltip("Temporarily stop player sailing when the encounter starts.")] [SerializeField]
     private ShipMotor2D _shipMotor;
 
+    [Tooltip("Runs Aggressive fights. The Friendly popup only opens while it is Idle.")] [SerializeField]
+    private CombatEncounter _combat;
+
     [Header("UI — Existing Level Canvas")]
     [Tooltip("Popup containing TXT_Encounter and BTN_Interact.")]
     [SerializeField]
     private GameObject _encounterPanel;
 
-    [Tooltip("Popup containing TXT_Result and BTN_ReturnHome.")] [SerializeField]
-    private GameObject _resultPanel;
+    [Tooltip("Result popup (PNL_Result), shared with CombatEncounter.")] [SerializeField]
+    private EncounterResultUI _resultUI;
 
     [Tooltip("Checked = Friendly, unchecked = Aggressive.")] [SerializeField]
     private Toggle _modeToggle;
 
-    [Tooltip("Text showing the resolved outcome and number of earned coins.")] [SerializeField]
-    private TMP_Text _resultText;
-
     private bool _canInteract;
     private bool _resolved;
 
-    // for locking Toggle interaction
-    private bool _lockedFriendlyMode;
+    /// <summary>True once the Friendly encounter has been resolved.</summary>
+    public bool IsResolved => _resolved;
 
     [Header("HUD")] [SerializeField] private CoinCounter _coinCounter;
 
-    /// <summary>Begin a fresh run with both popups hidden.</summary>
+    /// <summary>Begin a fresh run with the encounter popup hidden.</summary>
     private void Start()
     {
         if (_encounterPanel != null) _encounterPanel.SetActive(false);
-        if (_resultPanel != null) _resultPanel.SetActive(false);
         if (_modeToggle != null) _modeToggle.interactable = true;
     }
 
@@ -60,8 +58,10 @@ public sealed class EncounterShip : MonoBehaviour
             return;
         }
 
-        // Capture and lock the selected encounter mode.
-        _lockedFriendlyMode = _modeToggle.isOn;
+        // Aggressive fights are run by CombatEncounter, not by this popup.
+        if (!_modeToggle.isOn || _combat.CurrentState != CombatEncounter.State.Idle) return;
+
+        // Lock the Friendly choice while the popup is open.
         _modeToggle.interactable = false;
 
         _canInteract = true;
@@ -77,18 +77,17 @@ public sealed class EncounterShip : MonoBehaviour
     }
 
     /// <summary>
-    /// Resolves an encounter, calculates the stage and plunder
-    /// rewards, saves the coins once, and displays the result.
+    /// Resolves the Friendly encounter, saves the stage reward once,
+    /// and displays the result.
     /// </summary>
     public void Interact()
     {
         if (!_canInteract || _resolved)
             return;
 
-        if (Services.Save == null ||
-            Services.Config?.Economy == null ||
-            _modeToggle == null ||
-            _resultText == null)
+        if (Services.Config?.Economy == null ||
+            _coinCounter == null ||
+            _resultUI == null)
         {
             Debug.LogError(
                 "EncounterShip: missing UI or economy services.",
@@ -98,79 +97,23 @@ public sealed class EncounterShip : MonoBehaviour
 
         EconomyConfig economy = Services.Config.Economy;
 
-        // Capture the player's decision.
-        bool friendly = _lockedFriendlyMode;
-
         // Prevent duplicate rewards.
         _resolved = true;
 
-        // prevent change modes midPopup
-        _modeToggle.interactable = false;
-
-        // M4: Fixed Probability System.
-        // Probabilities are configurable through EconomyConfig,
-        // but do not depend on ship or fleet strength yet.
-        //
-        // Future expansion:
-        // Friendly encounters may recruit allied ships.
-        // Allies may assist in combat and escort missions.
-        //
-        // Proposed dynamic combat model:
-        // P(win) = PlayerStrength /
-        //          (PlayerStrength + EnemyStrength)
-        //
-        // Strength may include HP, upgrades, cannons
-        // and allied ships.
-
-        float winChance = friendly
-            ? economy.friendlyWinChance
-            : economy.aggressiveWinChance;
+        // M4: Fixed Probability System, configurable through EconomyConfig.
+        float winChance = economy.friendlyWinChance;
 
         bool won = winChance >= 1f ||
                    (winChance > 0f && Random.value < winChance);
 
-        // In M4, winning an encounter completes the stage.
-        int stageReward = won
-            ? economy.coinsPerLevel
-            : 0;
+        // Winning the encounter completes the stage. Befriending gives no plunder.
+        int stageReward = won ? economy.coinsPerLevel : 0;
 
-        // Befriending alone does not award coins.
-        int plunderReward = won && !friendly
-            ? economy.plunderReward
-            : 0;
-
-        int reward = stageReward + plunderReward;
-
-        Services.Save.SetInt(
-            CoinCounter.Key,
-            Services.Save.GetInt(CoinCounter.Key) + reward);
-
-        // Refresh the current Level HUD.(.? is for null check operator)
-        _coinCounter?.Show(); // exists? show
-
-        string choice = friendly ? "Friendly" : "Aggressive";
-        string result = won ? "WIN" : "LOSE";
-
-        string resultColor = won ? "#8BDAA0" : "#FF7777";
-
-        _resultText.text =
-            $"{choice} encounter\n" +
-            $"<size=150%><color={resultColor}><b>{result}</b></color></size>\n\n" +
-            $"Stage reward: {stageReward}\n" +
-            $"Plunder reward: {plunderReward}\n" +
-            $"<color=#FFCF77><b>+{reward} coins</b></color>";
+        _coinCounter.Add(stageReward);
 
         if (_encounterPanel != null)
             _encounterPanel.SetActive(false);
 
-        if (_resultPanel != null)
-            _resultPanel.SetActive(true);
-    }
-
-    /// <summary>Called by BTN_ReturnHome after the outcome has been shown.</summary>
-    public void ReturnHome()
-    {
-        if (!_resolved) return;
-        SceneManager.LoadScene("Home");
+        _resultUI.Show("Friendly", won, stageReward, 0);
     }
 }

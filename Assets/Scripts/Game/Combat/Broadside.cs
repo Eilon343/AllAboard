@@ -9,10 +9,6 @@ public sealed class Broadside : MonoBehaviour
     [SerializeField] private CannonBallPool cannonBallPool;
     [SerializeField] private float volleyStagger = 0.05f; //feel, not balance
 
-
-    // TEMPORARY for this task, removed in Task 8:
-    [SerializeField] private ShipCombatant startTarget;
-
     public ShipCombatant Target { get; set; }
     public bool Firing { get; set; }
     public bool TargetInArc { get; private set; }
@@ -26,15 +22,6 @@ public sealed class Broadside : MonoBehaviour
         _wait = new WaitForSeconds(volleyStagger);
     }
 
-    private void Start()
-    {
-        // TEMPORARY (Task 8 removes this): fight startTarget right away
-        if (startTarget != null)
-        {
-            Target = startTarget;
-            Firing = true;
-        }
-    }
     private void Update()
     {
         //1. Reload

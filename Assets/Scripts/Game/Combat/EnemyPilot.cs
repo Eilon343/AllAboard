@@ -6,23 +6,11 @@ public sealed class EnemyPilot : SteeringSource
     [SerializeField] private float preferredDistance = 6f;
     [SerializeField] private float passiveSteering = 0.15f; //slow circle when not hunting
 
-    // TEMPORARY for this task, removed in Task 8:
-    [SerializeField] private ShipCombatant startTarget;
-
     public ShipCombatant Target { get; set; }
     public bool Hunting { get; set; }
 
     private float _steering;
     public override float Steering => _steering;
-    private void Start()
-    {
-        // TEMPORARY (Task 8 removes this): fight startTarget right away
-        if (startTarget != null)
-        {
-            Target = startTarget;
-            Hunting = true;
-        }
-    }
     private void Update()
     {
         //not hunting, circling

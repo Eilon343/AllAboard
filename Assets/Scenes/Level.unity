@@ -920,6 +920,17 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 206967858}
   m_CullTransparentMesh: 1
+--- !u!114 &296450188 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6112538492494433432, guid: f99d6fcb6cde9a14ebd64d22d37b16cf, type: 3}
+  m_PrefabInstance: {fileID: 374194737372701448}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 61328123a31f1e6468fe8df4ce723081, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::Broadside
 --- !u!1 &300509616
 GameObject:
   m_ObjectHideFlags: 0
@@ -1891,6 +1902,17 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 770476027}
   m_CullTransparentMesh: 1
+--- !u!114 &807117351 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1657776235870897623, guid: f99d6fcb6cde9a14ebd64d22d37b16cf, type: 3}
+  m_PrefabInstance: {fileID: 374194737372701448}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 61328123a31f1e6468fe8df4ce723081, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::Broadside
 --- !u!1 &828599146
 GameObject:
   m_ObjectHideFlags: 0
@@ -2081,7 +2103,6 @@ MonoBehaviour:
   - {fileID: 1807124854}
   cannonBallPool: {fileID: 1675760167}
   volleyStagger: 0.05
-  startTarget: {fileID: 2118158925}
 --- !u!1 &1000041328
 GameObject:
   m_ObjectHideFlags: 0
@@ -2395,7 +2416,6 @@ MonoBehaviour:
   - {fileID: 2069874185}
   cannonBallPool: {fileID: 1675760167}
   volleyStagger: 0.05
-  startTarget: {fileID: 2118158925}
 --- !u!1 &1223092554
 GameObject:
   m_ObjectHideFlags: 0
@@ -2407,6 +2427,7 @@ GameObject:
   - component: {fileID: 1223092555}
   - component: {fileID: 1223092557}
   - component: {fileID: 1223092556}
+  - component: {fileID: 1223092558}
   m_Layer: 5
   m_Name: PNL_Result
   m_TagString: Untagged
@@ -2473,6 +2494,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1223092554}
   m_CullTransparentMesh: 1
+--- !u!114 &1223092558
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1223092554}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: acc9904c7383dcc4cb080ca5857d40ee, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::EncounterResultUI
+  resultText: {fileID: 828599148}
 --- !u!1 &1255310033
 GameObject:
   m_ObjectHideFlags: 0
@@ -2504,6 +2538,7 @@ Transform:
   m_Children:
   - {fileID: 143638318}
   - {fileID: 1675760168}
+  - {fileID: 2068032311}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1338665725 stripped
@@ -3475,9 +3510,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 2118158924}
-        m_TargetAssemblyTypeName: EncounterShip, Game
-        m_MethodName: ReturnHome
+      - m_Target: {fileID: 143638319}
+        m_TargetAssemblyTypeName: ScreenFlow, Game
+        m_MethodName: Home
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -3525,6 +3560,63 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2055823628}
   m_CullTransparentMesh: 1
+--- !u!1 &2068032310
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2068032311}
+  - component: {fileID: 2068032312}
+  m_Layer: 0
+  m_Name: Combat
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2068032311
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2068032310}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1255310034}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2068032312
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2068032310}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6861875356ca4a746a47d106b6e33b1c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::CombatEncounter
+  player: {fileID: 1883063783}
+  enemy: {fileID: 2118158925}
+  playerBroadsides:
+  - {fileID: 1146956325}
+  - {fileID: 861247864}
+  enemyBroadsides:
+  - {fileID: 296450188}
+  - {fileID: 807117351}
+  pilot: {fileID: 2118158929}
+  modeToggle: {fileID: 1555055445}
+  resultUI: {fileID: 1223092558}
+  coinCounter: {fileID: 1338665725}
+  encounterShip: {fileID: 2118158924}
 --- !u!1 &2069874184
 GameObject:
   m_ObjectHideFlags: 0
@@ -3583,6 +3675,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b66d868f1db7d794a804660a84c3b69c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game::ShipCombatant
+--- !u!114 &2118158929 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2853481671736100488, guid: f99d6fcb6cde9a14ebd64d22d37b16cf, type: 3}
+  m_PrefabInstance: {fileID: 374194737372701448}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6be56f94f4442014da5ca0613017e978, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::EnemyPilot
 --- !u!1001 &374194737372701448
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3655,6 +3758,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 9006126603366971456, guid: f99d6fcb6cde9a14ebd64d22d37b16cf, type: 3}
+      propertyPath: _combat
+      value: 
+      objectReference: {fileID: 2068032312}
+    - target: {fileID: 9006126603366971456, guid: f99d6fcb6cde9a14ebd64d22d37b16cf, type: 3}
+      propertyPath: _resultUI
+      value: 
+      objectReference: {fileID: 1223092558}
     - target: {fileID: 9006126603366971456, guid: f99d6fcb6cde9a14ebd64d22d37b16cf, type: 3}
       propertyPath: _shipMotor
       value: 
