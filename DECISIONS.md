@@ -3,6 +3,18 @@
 
 A few decisions we made while putting together the first version of **All Aboard!**. We're keeping this log short and adding to it as we actually make choices.
 
+## 2026-12-01 — Run at 60 fps
+
+**Options:** Leave Android's default (30 fps) / set `Application.targetFrameRate` to 30 / set it to 60
+
+**Chose:** **60 fps**, set once in `Bootstrap.Awake()` (`Application.targetFrameRate = 60`).
+
+**Why:** The game is all motion: steering the wheel, sailing, the ship bobbing on Home. At 30 fps that movement looks choppy. On our test phone (Samsung Galaxy S22 Ultra) the Profiler showed only about 5 ms of real work per frame; the rest of the 33 ms frame was spent waiting, so there is plenty of room for 60. We didn't go higher (90/120 Hz screens) because it costs more battery and heat and a casual 1–3 minute game doesn't need it. Trade-off: 60 fps uses more battery than 30. If weaker phones can't hold 60, we'll revisit this.
+
+**AI:** Read the Profiler numbers from the phone and explained the 30 fps default on Android. We chose 60.
+
+**Who:** Eilon.
+
 ## 2026-11-27 — Shared Ship Health and Hull-Based HUD
 
 **Options:** Display maximum HP only / use a conventional health bar / use the equipped ship hull as a dynamic health indicator.
