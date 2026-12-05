@@ -3038,6 +3038,8 @@ GameObject:
   - component: {fileID: 1883063781}
   - component: {fileID: 1883063782}
   - component: {fileID: 1883063783}
+  - component: {fileID: 1883063785}
+  - component: {fileID: 1883063784}
   m_Layer: 0
   m_Name: PlayerShip
   m_TagString: Untagged
@@ -3221,6 +3223,34 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Game::ShipCombatant
   team: 0
+--- !u!114 &1883063784
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1883063777}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bef5368f2e266eb49b13101fd3fe2a9f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::SinkEffect
+  sinkSeconds: 1.5
+  endScale: 0.6
+--- !u!114 &1883063785
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1883063777}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5e656a2e8a05d544d821088bab6bf6c2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::HitFlash
+  flashColor: {r: 1, g: 0, b: 0, a: 1}
+  flashSeconds: 0.1
 --- !u!1 &1893320942
 GameObject:
   m_ObjectHideFlags: 0
@@ -3703,21 +3733,9 @@ PrefabInstance:
       value: EncounterShip
       objectReference: {fileID: 0}
     - target: {fileID: 1657776235870897623, guid: f99d6fcb6cde9a14ebd64d22d37b16cf, type: 3}
-      propertyPath: startTarget
-      value: 
-      objectReference: {fileID: 1883063783}
-    - target: {fileID: 1657776235870897623, guid: f99d6fcb6cde9a14ebd64d22d37b16cf, type: 3}
       propertyPath: cannonBallPool
       value: 
       objectReference: {fileID: 1675760167}
-    - target: {fileID: 2853481671736100488, guid: f99d6fcb6cde9a14ebd64d22d37b16cf, type: 3}
-      propertyPath: startTarget
-      value: 
-      objectReference: {fileID: 1883063783}
-    - target: {fileID: 6112538492494433432, guid: f99d6fcb6cde9a14ebd64d22d37b16cf, type: 3}
-      propertyPath: startTarget
-      value: 
-      objectReference: {fileID: 1883063783}
     - target: {fileID: 6112538492494433432, guid: f99d6fcb6cde9a14ebd64d22d37b16cf, type: 3}
       propertyPath: cannonBallPool
       value: 
@@ -3783,17 +3801,9 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1883063779}
     - target: {fileID: 9006126603366971456, guid: f99d6fcb6cde9a14ebd64d22d37b16cf, type: 3}
-      propertyPath: _resultText
-      value: 
-      objectReference: {fileID: 828599148}
-    - target: {fileID: 9006126603366971456, guid: f99d6fcb6cde9a14ebd64d22d37b16cf, type: 3}
       propertyPath: _coinCounter
       value: 
       objectReference: {fileID: 1338665725}
-    - target: {fileID: 9006126603366971456, guid: f99d6fcb6cde9a14ebd64d22d37b16cf, type: 3}
-      propertyPath: _resultPanel
-      value: 
-      objectReference: {fileID: 1223092554}
     - target: {fileID: 9006126603366971456, guid: f99d6fcb6cde9a14ebd64d22d37b16cf, type: 3}
       propertyPath: _encounterPanel
       value: 

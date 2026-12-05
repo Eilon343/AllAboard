@@ -84,7 +84,6 @@ MonoBehaviour:
   - {fileID: 6434597572994664163}
   cannonBallPool: {fileID: 0}
   volleyStagger: 0.05
-  startTarget: {fileID: 0}
 --- !u!1 &1451365142827146582
 GameObject:
   m_ObjectHideFlags: 0
@@ -133,6 +132,8 @@ GameObject:
   - component: {fileID: 2168069477005319343}
   - component: {fileID: 2853481671736100488}
   - component: {fileID: 3266652648169189483}
+  - component: {fileID: 3104422490804212574}
+  - component: {fileID: 7551077069252994975}
   m_Layer: 0
   m_Name: EncounterShip
   m_TagString: Untagged
@@ -267,10 +268,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game::EncounterShip
   _playerBody: {fileID: 0}
   _shipMotor: {fileID: 0}
+  _combat: {fileID: 0}
   _encounterPanel: {fileID: 0}
-  _resultPanel: {fileID: 0}
+  _resultUI: {fileID: 0}
   _modeToggle: {fileID: 0}
-  _resultText: {fileID: 0}
   _coinCounter: {fileID: 0}
 --- !u!50 &1229740685808442651
 Rigidbody2D:
@@ -362,7 +363,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game::EnemyPilot
   preferredDistance: 6
   passiveSteering: 0.15
-  startTarget: {fileID: 0}
 --- !u!114 &3266652648169189483
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -386,6 +386,34 @@ MonoBehaviour:
   _maxSpeed: 3.5
   _waterDrag: 1.35
   _sidewaysGrip: 1
+--- !u!114 &3104422490804212574
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1581032834369995158}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5e656a2e8a05d544d821088bab6bf6c2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::HitFlash
+  flashColor: {r: 1, g: 1, b: 1, a: 1}
+  flashSeconds: 0.1
+--- !u!114 &7551077069252994975
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1581032834369995158}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bef5368f2e266eb49b13101fd3fe2a9f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::SinkEffect
+  sinkSeconds: 1.5
+  endScale: 0.6
 --- !u!1 &4368503415689195188
 GameObject:
   m_ObjectHideFlags: 0
@@ -470,7 +498,6 @@ MonoBehaviour:
   - {fileID: 381556067444797362}
   cannonBallPool: {fileID: 0}
   volleyStagger: 0.05
-  startTarget: {fileID: 0}
 --- !u!1 &5337792101021367494
 GameObject:
   m_ObjectHideFlags: 0
