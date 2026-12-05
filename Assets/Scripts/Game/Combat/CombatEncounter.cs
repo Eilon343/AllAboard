@@ -12,6 +12,7 @@ public sealed class CombatEncounter : MonoBehaviour
     [SerializeField] private EncounterResultUI resultUI;
     [SerializeField] private CoinCounter coinCounter;
     [SerializeField] private EncounterShip encounterShip;
+    [SerializeField] private ShipCameraFollow cameraFollow;
     public enum State { Idle, Fighting, OutOfRange, Over }
     public State CurrentState { get; private set; }
     private float _escapeTimer;
@@ -73,6 +74,7 @@ public sealed class CombatEncounter : MonoBehaviour
 
     private void StartFight()
     {
+        cameraFollow.Focus = enemy.transform;
         CurrentState = State.Fighting;
         modeToggle.interactable = false;
         SetFiring(playerBroadsides, enemy, true);
@@ -92,6 +94,7 @@ public sealed class CombatEncounter : MonoBehaviour
 
     private void Escape()
     {
+        cameraFollow.Focus = null;
         CurrentState = State.Idle;
         SetFiring(playerBroadsides, enemy, false);
         SetFiring(enemyBroadsides, player, false);
@@ -103,6 +106,7 @@ public sealed class CombatEncounter : MonoBehaviour
     {
         if (CurrentState == State.Over)
             return;
+        cameraFollow.Focus = null;
         CurrentState = State.Over;
         SetFiring(playerBroadsides, enemy, false);
         SetFiring(enemyBroadsides, player, false);

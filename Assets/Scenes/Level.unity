@@ -1431,6 +1431,9 @@ MonoBehaviour:
   _smoothTime: 0.3
   _lookAheadSeconds: 0.35
   _maxLookAhead: 1.5
+  _combatPadding: 2
+  _zoomSmoothTime: 0.5
+  _maxCombatSize: 12
 --- !u!1 &533976619
 GameObject:
   m_ObjectHideFlags: 0
@@ -3617,6 +3620,7 @@ MonoBehaviour:
   resultUI: {fileID: 1223092558}
   coinCounter: {fileID: 1338665725}
   encounterShip: {fileID: 2118158924}
+  cameraFollow: {fileID: 365889494}
 --- !u!1 &2069874184
 GameObject:
   m_ObjectHideFlags: 0
