@@ -6,8 +6,10 @@ AI tools read this file before working on the repo. Keep it short, true and up t
 All Aboard! is a hybrid-casual ship game for Android: portrait, one thumb, 1–3 minute runs.
 The player will steer a ship, meet passing vessels and choose quickly between Friendly
 (befriend) and Aggressive (plunder), then spend rewards on ship upgrades between runs.
-Right now the repo is a mobile greybox (Home and Level screens) with a small services
-architecture. Ship physics, encounters, combat, upgrades and full audio are planned, not built.
+Built so far: Home and Level screens, a small services architecture, wheel steering, an endless
+ocean, Friendly encounters, HP upgrades, and Combat V1 (broadside auto-fire against one enemy ship
+per level; sink it, or escape by staying out of range). Sailing physics, modular ship parts, more
+encounter types and full audio are planned, not built.
 
 ## Tech
 - Unity 6000.6.7f1, C#, URP 2D
@@ -21,10 +23,11 @@ architecture. Ship physics, encounters, combat, upgrades and full audio are plan
   Bootstrap is first in the Scene List and runs once; after that only Home and Level load.
 - **Init order** in `Bootstrap.Awake()` (`Assets/Scripts/Game/Core/Bootstrap.cs`): `DontDestroyOnLoad`, then
   1. `Services.Save = new PlayerPrefsSaveService()`
-  2. `Services.Config = new ScriptableObjectConfigService(economyConfig)` (the asset from Bootstrap's
-     `economyConfig` field in the Bootstrap scene)
+  2. `Services.Config = new ScriptableObjectConfigService(economyConfig, combatConfig)` (the assets
+     from Bootstrap's fields in the Bootstrap scene)
   3. `Services.Settings = new SettingsService(Services.Save)` (needs Save, so it comes after)
-  4. load Home
+  4. `Services.PlayerHealth = new ShipHealth(maxHp)` (max HP from the saved upgrade level)
+  5. load Home
 - **Services** (`Assets/Scripts/Services`), each behind an interface:
   - `ISaveService` (GetInt / SetInt) → `PlayerPrefsSaveService`. The only class that touches PlayerPrefs.
   - `ISettingsService` (SoundOn) → `SettingsService`. Saves `SoundOn` through `ISaveService`
@@ -32,7 +35,16 @@ architecture. Ship physics, encounters, combat, upgrades and full audio are plan
   - `IConfigService` (Economy) → `ScriptableObjectConfigService`. Hands out `EconomyConfig`, a
     ScriptableObject with every economy number (rewards, prices, upgrade curve, `UpgradeCost(level)`).
     Values live in `Assets/Config/EconomyConfig.asset` and match our economy sheet (linked in the README).
+    It also hands out `CombatConfig` (`Assets/Config/CombatConfig.asset`): every combat tuning number
+    (ranges, reload, damage, enemy HP, aim assist).
+  - `ShipHealth` (`Services.PlayerHealth`): the player's HP, kept across scenes.
   - `Services`: the static class where every script finds them.
+- **Combat V1** (`Assets/Scripts/Game/Combat`): `CombatEncounter` in Level runs the fight
+  (Idle → Fighting → OutOfRange → Over). `ShipCombatant` sits on both ships, a `Broadside` per side
+  auto-fires when the target is beside it and in range, `CannonBall`s are pooled, and `EnemyPilot`
+  steers the enemy (`Assets/Prefabs/Combat/EncounterShip.prefab`). `EncounterShip` handles only the
+  Friendly choice; Aggressive mode is the fight. `EncounterResultUI` shows every result.
+  `ShipCameraFollow.Focus` zooms out to keep both ships on screen. Design: `COMBAT_DESIGN.md`.
 - **Screens use `Services`, never `PlayerPrefs`.**
   - `CoinCounter` (Home) adds and shows coins through `Services.Save` (key `coins`).
   - `SoundToggleUI` (`Assets/Scripts/Game/UI`) on the reusable prefab

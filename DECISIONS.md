@@ -3,6 +3,18 @@
 
 A few decisions we made while putting together the first version of **All Aboard!**. We're keeping this log short and adding to it as we actually make choices.
 
+## 2026-12-05 — Combat V1: broadside auto-fire
+
+**Options:** A fire button / broadsides that fire on their own when the enemy is beside the ship / keep the old chance roll (`aggressiveWinChance`).
+
+**Chose:** Auto-fire broadsides. Each side fires when the enemy is inside its arc and in range, so the player's job is steering. Cannonballs are real, pooled objects; the player gets a small aim assist (10°), the enemy none. One fight per level. Escape is a real outcome: stay out of range for 5 seconds and the fight ends with no reward. The enemy sails a bit slower than the player (3.5 vs 4) so escape is possible. The camera zooms out during a fight to keep both ships on screen, and the ocean covers the widest zoom. We tried firing-arc markers on the water (lines, then a filled wedge) and dropped them: they cluttered the screen. `EncounterShip` now handles only Friendly, and `aggressiveWinChance` is removed.
+
+**Why:** The game is one thumb on the wheel. A fire button needs a second thumb, and a chance roll gave the player nothing to do. Steering into position is a skill that fits the controls. Aim assist keeps hits fair on a small screen. Escape gives a weak ship a way out instead of a forced loss. A profiler capture on the phone showed combat costs under 0.03 ms a frame with no garbage, so pooling paid off.
+
+**AI:** Claude laid out the options, wrote the plan (`COMBAT_PLAN.md`) and reviewed each task. I wrote most of the code; Claude fixed scripts when I asked, ran the Editor checks and read the profiler capture.
+
+**Who:** Eilon.
+
 ## 2026-12-05 — One folder per system for game scripts
 
 **Options:** Keep every game script flat in `Assets/Scripts/Game` / one folder per system inside `Game` / a separate assembly per system.
