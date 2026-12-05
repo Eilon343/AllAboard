@@ -19,7 +19,7 @@ architecture. Ship physics, encounters, combat, upgrades and full audio are plan
 ## Architecture
 - **Scenes:** Bootstrap (scene 0, no UI) → Home (scene 1) ⇄ Level (scene 2).
   Bootstrap is first in the Scene List and runs once; after that only Home and Level load.
-- **Init order** in `Bootstrap.Awake()` (`Assets/Scripts/Game/Boostrap.cs`): `DontDestroyOnLoad`, then
+- **Init order** in `Bootstrap.Awake()` (`Assets/Scripts/Game/Core/Bootstrap.cs`): `DontDestroyOnLoad`, then
   1. `Services.Save = new PlayerPrefsSaveService()`
   2. `Services.Config = new ScriptableObjectConfigService(economyConfig)` (the asset from Bootstrap's
      `economyConfig` field in the Bootstrap scene)
@@ -69,8 +69,12 @@ architecture. Ship physics, encounters, combat, upgrades and full audio are plan
 
 ## Conventions
 - Code and comments in English.
-- Game code in `Assets/Scripts/Game` (UI scripts in `Game/UI`), services in
-  `Assets/Scripts/Services`, editor tools in `Assets/Editor`, prefabs in `Assets/Prefabs`.
+- Game code in `Assets/Scripts/Game`, one folder per system: `Core` (Bootstrap, screen flow,
+  safe area), `Ship` (motor, wheel, camera), `World` (ocean), `Encounter`, `Combat`, `UI`
+  (screen and HUD scripts) and `Debug` (Editor and dev-build helpers). A new script goes in its
+  system's folder; a new system gets a new folder inside `Game`.
+- Services in `Assets/Scripts/Services`, editor tools in `Assets/Editor`, prefabs in
+  `Assets/Prefabs`. Move scripts inside Unity or together with their `.meta` files.
 - One MonoBehaviour per file, named after its class.
 - UI objects: `BTN_` for buttons, `TGL_` for toggles.
 - Save keys live in the class that owns them, as constants.
