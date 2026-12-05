@@ -66,9 +66,9 @@ task that owns it.
 - Produces: `Services.Config.Combat`, with these public fields on `CombatConfig`:
   `float engageRange = 9`, `float disengageRange = 14`, `float escapeSeconds = 5`,
   `float cannonRange = 8`, `float cannonBallSpeed = 14`, `float broadsideArcDegrees = 35`,
-  `int cannonsPerSide = 2`, `float playerReloadSeconds = 1.6f`, `int playerCannonDamage = 8`,
+  `int cannonsPerSide = 2`, `float playerReloadSeconds = 1.5f`, `int playerCannonDamage = 8`,
   `float aimAssistDegrees = 10`, `int enemyMaxHp = 80`, `float enemyReloadSeconds = 2.2f`,
-  `int enemyCannonDamage = 6`.
+  `int enemyCannonDamage = 5`.
 - Win rewards stay in `EconomyConfig` (`coinsPerLevel`, `plunderReward`).
 
 - [ ] **Step 1: Write `CombatConfig`** with the 13 fields, grouped with `[Header]`s (Ranges,
@@ -248,7 +248,7 @@ range 8, speed 14, max assist 10):
 - [ ] **Step 1: Write `Broadside`.** For this task only, set `Firing = true` and point `Target`
   at the enemy in `Start`; Task 8 takes that over.
 - [ ] **Step 2: Test in Play.** Sail so the enemy is beside you: two balls fly towards it every
-  1.6 s and hit. With the enemy in front of you, nothing fires. Sink it: firing stops.
+  1.5 s and hit. With the enemy in front of you, nothing fires. Sink it: firing stops.
 - [ ] **Step 3: Commit** `feat: broadsides fire automatically`
 
 ---

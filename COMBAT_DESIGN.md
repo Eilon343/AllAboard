@@ -130,13 +130,13 @@ Rewards stay in `EconomyConfig`. (AGENTS.md: numbers never live in scripts):
 | `cannonRange` | 8 | how far a ball flies |
 | `cannonBallSpeed` | 14 | units per second |
 | `broadsideArcDegrees` | 35 | half-angle of each side's arc |
-| `playerReloadSeconds` | 1.6 | per side |
+| `playerReloadSeconds` | 1.5 | per side |
 | `playerCannonDamage` | 8 | per ball |
 | `cannonsPerSide` | 2 | balls per volley |
 | `aimAssistDegrees` | 10 | player only |
 | `enemyMaxHp` | 80 | |
 | `enemyReloadSeconds` | 2.2 | per side |
-| `enemyCannonDamage` | 6 | per ball |
+| `enemyCannonDamage` | 5 | per ball |
 | `escapeSeconds` | 5 | time out of range that ends the fight |
 
 Starting values are guesses to tune in play. Ship feel numbers (speed, turn rate) stay on
