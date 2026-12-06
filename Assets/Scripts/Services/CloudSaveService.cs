@@ -33,7 +33,36 @@ public class CloudSaveService : ISaveService
         }
     }
 
-    public Task LoadAsync() => Task.CompletedTask;
+    public async Task LoadAsync()
+    {
+        if (!_auth.IsSignedIn) return; //offline, play with the localsave
+        if (IsDirty) //the phone has chjanges the cloud never saw, the phone wins
+        {
+            await PushAsync();
+            return;
+        }
+
+        try
+        {
+            var items = await UgsCloudSave.Instance.Data.Player.LoadAsync(new HashSet<string> { ProgressKey });
+            if (!items.TryGetValue(ProgressKey, out var item))
+            {
+                IsDirty = true; //nothing in the cloud yet, upload what this phone has
+                await PushAsync();
+                return;
+            }
+            var data = item.Value.GetAs<ProgressData>();
+            foreach (var pair in data.values)
+            {
+                if (_syncedkeys.Contains(pair.Key))
+                    _local.SetInt(pair.Key, pair.Value); //cloud wins, copy to phone
+                Debug.Log("Cloud save loaded");
+            }
+        } catch (Exception ex)
+        {
+            Debug.LogWarning($"Cloud save: load failed, using the local save: {ex.Message}");
+        }
+    }
     public async Task PushAsync()
     {
         if (!IsDirty || !_auth.IsSignedIn) return; //nothing new or offline
