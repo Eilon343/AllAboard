@@ -3,6 +3,35 @@
 
 A few decisions we made while putting together the first version of **All Aboard!**. We're keeping this log short and adding to it as we actually make choices.
 
+## 2026-12-06 — Cloud Save: local first, pushed at checkpoints
+
+**Options:** Make `ISaveService` async everywhere / keep it synchronous and sync the cloud behind it (local first) / write to the cloud on every `SetInt`.
+
+**Chose:** Local first. `CloudSaveService` wraps `PlayerPrefsSaveService`: `GetInt` and `SetInt` stay instant and local, and `SetInt` marks the save dirty. `ISaveService` gets two new methods: `LoadAsync()` (pull from the cloud at start, in Bootstrap, before Settings and PlayerHealth read the save) and `PushAsync()` (send to the cloud). `PlayerPrefsSaveService` implements both as no-ops.
+- **One cloud key, `progress`:** a JSON object with `version`, `savedAt` and a `values` dictionary of the synced keys.
+- **Which keys:** Bootstrap passes the list (`coins`, `upgrade.hp`). `settings.soundOn` stays on the phone: it's a device preference, not progress.
+- **When to push:** back to Home after a run, after an upgrade is bought, and when the app goes to the background (`OnApplicationPause(true)` on Bootstrap). Never on every coin.
+- **Signed in?** `CloudSaveService` gets `IAuthService` and skips the cloud while `IsSignedIn` is false.
+- **Dirty flag and `savedAt`** are saved in PlayerPrefs, so changes made offline survive an app restart and are pushed later.
+
+**Why:** Screens already save through `Services.Save`, so nothing outside Bootstrap and the services changes. Reads stay instant and work offline. A list of keys from Bootstrap keeps Services free of Game references (the key names live in `CoinCounter` and `UpgradeButton`). One key means one write per push; pushing at checkpoints keeps us far inside the free tier (1M writes a month). A persisted dirty flag is what makes offline play sync later.
+
+**AI:** Claude mapped every save key, laid out the options and recommended this design. I agreed. The conflict rule is a separate decision.
+
+**Who:** Eilon.
+
+## 2026-12-06 — Services references the UGS packages
+
+**Options:** Put the UGS code in `Game` / give `Services.asmdef` references to the UGS assemblies.
+
+**Chose:** `Services.asmdef` references `Unity.Services.Core`, `Unity.Services.Core.Environments` and `Unity.Services.Authentication` (and later Cloud Save and Remote Config). `IAuthService` and `UgsAuthService` live in `Assets/Scripts/Services`.
+
+**Why:** Our rule is that every service sits behind an interface in `Services`. `SetEnvironmentName` lives in its own assembly (`Unity.Services.Core.Environments`), so it needs its own reference. Services still never references Game.
+
+**AI:** Claude found the missing `Environments` assembly in the package source when `SetEnvironmentName` didn't compile.
+
+**Who:** Eilon.
+
 ## 2026-12-05 — Combat V1: broadside auto-fire
 
 **Options:** A fire button / broadsides that fire on their own when the enemy is beside the ship / keep the old chance roll (`aggressiveWinChance`).
