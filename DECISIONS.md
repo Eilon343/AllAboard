@@ -18,7 +18,7 @@ A few decisions we made while putting together the first version of **All Aboard
 
 **AI:** Claude mapped every save key, laid out the options and recommended this design. I agreed. The conflict rule is a separate decision.
 
-**Who:** Eilon.
+**Who:** Eilon and Dor.
 
 ## 2026-12-06 — Services references the UGS packages
 
@@ -30,7 +30,7 @@ A few decisions we made while putting together the first version of **All Aboard
 
 **AI:** Claude found the missing `Environments` assembly in the package source when `SetEnvironmentName` didn't compile.
 
-**Who:** Eilon.
+**Who:** Eilon and Dor.
 
 ## 2026-12-05 — Combat V1: broadside auto-fire
 
