@@ -9,6 +9,7 @@ public class ScreenFlow : MonoBehaviour
     }
     public void Home()
     {
+        _ = Services.Save.PushAsync();
         SceneManager.LoadScene("Home");
     }
 }

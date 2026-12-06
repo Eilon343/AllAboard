@@ -26,11 +26,15 @@ public class Bootstrap : MonoBehaviour
         if (combatConfig == null)
             Debug.LogError("Bootstrap: drag the CombatConfig asset into the Combat Config field");
         // Start every service here, in order
-        Services.Save = new PlayerPrefsSaveService(); // 1 · save
-        Services.Config = new ScriptableObjectConfigService(economyConfig, combatConfig); // init config using scriptable object
-        Services.Settings = new SettingsService(Services.Save); // init settings using save service
+        Services.Config = new ScriptableObjectConfigService(economyConfig, combatConfig);
         Services.Auth = new UgsAuthService();
-        bool online = await Services.Auth.StartAsync();
+        await Services.Auth.StartAsync();
+
+        Services.Save = new CloudSaveService(Services.Auth,
+            new[] { CoinCounter.Key, UpgradeButton.LevelKey });   // the keys that sync
+        await Services.Save.LoadAsync();                          // cloud or local, before anyone reads the save
+
+        Services.Settings = new SettingsService(Services.Save);  // now reads the loaded save
 
         // ADDED HP system:
         int upgradeLevel = Services.Save.GetInt(
@@ -59,5 +63,9 @@ public class Bootstrap : MonoBehaviour
 #endif
 
         SceneManager.LoadScene("Home"); // only now: the first screen
+    }
+    private void OnApplicationPause(bool pause)
+    {
+        if (pause) _ = Services.Save?.PushAsync();
     }
 }

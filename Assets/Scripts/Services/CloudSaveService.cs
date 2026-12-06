@@ -56,9 +56,11 @@ public class CloudSaveService : ISaveService
             {
                 if (_syncedkeys.Contains(pair.Key))
                     _local.SetInt(pair.Key, pair.Value); //cloud wins, copy to phone
-                Debug.Log("Cloud save loaded");
             }
-        } catch (Exception ex)
+            Debug.Log("Cloud save loaded");
+
+        }
+        catch (Exception ex)
         {
             Debug.LogWarning($"Cloud save: load failed, using the local save: {ex.Message}");
         }
