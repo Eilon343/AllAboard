@@ -1,4 +1,5 @@
 // PlayerPrefsSaveService.cs: today's "how", saved on the phone
+using System.Threading.Tasks;
 using UnityEngine;
 public class PlayerPrefsSaveService : ISaveService
 {
@@ -8,4 +9,6 @@ public class PlayerPrefsSaveService : ISaveService
         PlayerPrefs.SetInt(key, value);
         PlayerPrefs.Save();                  // write now: the phone may close us any time
     }
+    public Task LoadAsync() => Task.CompletedTask;
+    public Task PushAsync() => Task.CompletedTask;
 }
