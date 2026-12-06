@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -16,15 +17,20 @@ public class Bootstrap : MonoBehaviour
     {
         DontDestroyOnLoad(gameObject); // Services survives every scene change
         Application.targetFrameRate = TargetFrameRate;
+    }
 
-        // Start every service here, in order
-        Services.Save = new PlayerPrefsSaveService(); // 1 · save
-        Services.Config = new ScriptableObjectConfigService(economyConfig, combatConfig); // init config using scriptable object
-        Services.Settings = new SettingsService(Services.Save); // init settings using save service
+    private async void Start()
+    {
         if (economyConfig == null)
             Debug.LogError("Bootstrap: drag the EconomyConfig asset into the Economy Config field");
         if (combatConfig == null)
             Debug.LogError("Bootstrap: drag the CombatConfig asset into the Combat Config field");
+        // Start every service here, in order
+        Services.Save = new PlayerPrefsSaveService(); // 1 · save
+        Services.Config = new ScriptableObjectConfigService(economyConfig, combatConfig); // init config using scriptable object
+        Services.Settings = new SettingsService(Services.Save); // init settings using save service
+        Services.Auth = new UgsAuthService();
+        bool online = await Services.Auth.StartAsync();
 
         // ADDED HP system:
         int upgradeLevel = Services.Save.GetInt(
