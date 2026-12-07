@@ -22,3 +22,4 @@ MonoBehaviour:
   baseHp: 100
   hpPerUpgrade: 10
   friendlyWinChance: 0.7
+  angryRewardMultiplier: 0.5

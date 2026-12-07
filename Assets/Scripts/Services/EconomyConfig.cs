@@ -27,7 +27,8 @@ public class EconomyConfig : ScriptableObject
     public int MaxHp(int level) =>
         baseHp + hpPerUpgrade * level;
 
-    [Header("Encounter - Fixed Probability V1")]
+    [Header("Encounters")]
     [Range(0f, 1f)]
     public float friendlyWinChance = 0.7f;
+    [Range(0f, 1f)] public float angryRewardMultiplier = 0.5f;
 }

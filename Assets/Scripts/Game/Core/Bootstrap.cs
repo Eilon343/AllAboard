@@ -8,6 +8,7 @@ public class Bootstrap : MonoBehaviour
     public const string EditorStartSceneKey = "AllAboard.PlayFromBootstrap.StartScene";
     [SerializeField] EconomyConfig economyConfig;
     [SerializeField] CombatConfig combatConfig;
+    [SerializeField] FriendlyConfig friendlyConfig;
 
     // Android runs at 30 fps unless told otherwise. See DECISIONS.md (2026-12-01).
     const int TargetFrameRate = 60;
@@ -19,12 +20,14 @@ public class Bootstrap : MonoBehaviour
 
         // Start every service here, in order
         Services.Save = new PlayerPrefsSaveService(); // 1 · save
-        Services.Config = new ScriptableObjectConfigService(economyConfig, combatConfig); // init config using scriptable object
+        Services.Config = new ScriptableObjectConfigService(economyConfig, combatConfig, friendlyConfig);// init config using scriptable object
         Services.Settings = new SettingsService(Services.Save); // init settings using save service
         if (economyConfig == null)
             Debug.LogError("Bootstrap: drag the EconomyConfig asset into the Economy Config field");
         if (combatConfig == null)
             Debug.LogError("Bootstrap: drag the CombatConfig asset into the Combat Config field");
+        if (friendlyConfig == null)
+            Debug.LogError("Bootstrap: drag the FriendlyConfig asset into the Friendly Config field");
 
         // ADDED HP system:
         int upgradeLevel = Services.Save.GetInt(
