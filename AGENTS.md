@@ -23,7 +23,7 @@ encounter types and full audio are planned, not built.
   Bootstrap is first in the Scene List and runs once; after that only Home and Level load.
 - **Init order** in `Bootstrap.Awake()` (`Assets/Scripts/Game/Core/Bootstrap.cs`): `DontDestroyOnLoad`, then
   1. `Services.Save = new PlayerPrefsSaveService()`
-  2. `Services.Config = new ScriptableObjectConfigService(economyConfig, combatConfig)` (the assets
+  2. `Services.Config = new ScriptableObjectConfigService(economyConfig, combatConfig, friendlyConfig)` (the assets
      from Bootstrap's fields in the Bootstrap scene)
   3. `Services.Settings = new SettingsService(Services.Save)` (needs Save, so it comes after)
   4. `Services.PlayerHealth = new ShipHealth(maxHp)` (max HP from the saved upgrade level)
@@ -36,7 +36,9 @@ encounter types and full audio are planned, not built.
     ScriptableObject with every economy number (rewards, prices, upgrade curve, `UpgradeCost(level)`).
     Values live in `Assets/Config/EconomyConfig.asset` and match our economy sheet (linked in the README).
     It also hands out `CombatConfig` (`Assets/Config/CombatConfig.asset`): every combat tuning number
-    (ranges, reload, damage, enemy HP, aim assist).
+    (ranges, reload, damage, enemy HP, aim assist). And `FriendlyConfig`
+    (`Assets/Config/FriendlyConfig.asset`): every Friendly chase tuning number (circle radius, flee
+    speed and zigzags, bar length, time limit, decay). Design: `FRIENDLY_PRD.md` (planned, not built).
   - `ShipHealth` (`Services.PlayerHealth`): the player's HP, kept across scenes.
   - `Services`: the static class where every script finds them.
 - **Combat V1** (`Assets/Scripts/Game/Combat`): `CombatEncounter` in Level runs the fight

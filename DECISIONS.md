@@ -3,6 +3,30 @@
 
 A few decisions we made while putting together the first version of **All Aboard!**. We're keeping this log short and adding to it as we actually make choices.
 
+## 2026-12-07 — Chase tuning in its own FriendlyConfig
+
+**Options:** Add the chase numbers to `CombatConfig` under their own header / a new `EncounterConfig` / a new `FriendlyConfig`.
+
+**Chose:** A new **`FriendlyConfig`** (`Assets/Config/FriendlyConfig.asset`), read through `Services.Config.Friendly` like the other two configs. It holds the circle radius, flee reaction, speed and zigzags, bar length, time limit and decay. The angry-fight reward (`angryRewardMultiplier`) stays in `EconomyConfig`, because it is a reward and not tuning.
+
+**Why:** One config per mode: `CombatConfig` for Aggressive, `FriendlyConfig` for Friendly. The chase isn't a fight, so putting its numbers in `CombatConfig` would make the name misleading. Ten numbers for a separate system are enough for their own asset. Trade-off: one more asset to assign in the Bootstrap scene and a third constructor parameter.
+
+**AI:** Claude recommended `CombatConfig` to save work. I suggested `FriendlyConfig`, and Claude agreed it is the clearer choice.
+
+**Who:** Eilon.
+
+## 2026-12-07 — Friendly becomes a chase
+
+**Options:** Keep the Friendly popup and its 70% roll / a random roll after sailing close to the ship / a chase where the player has to stay close to a fleeing ship.
+
+**Chose:** The chase (`FRIENDLY_PRD.md`). In Friendly mode a green circle (radius 4) surrounds the other ship. Entering it starts the chase: after 1 s the ship flees at 80% of the player's speed in ±40° zigzags. A bar fills while the player is inside the circle and drains at half speed (after 1 s of grace) while they are outside. 6 s filled within 20 s = befriended, worth `coinsPerLevel` (20) with no HP risk. If time runs out the ship turns angry and Combat V1 starts at once, with the enemy firing first. Winning that fight pays `angryRewardMultiplier` (0.5) of a normal win, which is 12. An angry ship stays angry, and each ship gets one Friendly try. `friendlyWinChance` is removed.
+
+**Why:** Combat made Aggressive the fun choice, while Friendly was a button and a dice roll. The chase makes steering the skill in both modes but feels different: in a fight you choose the angle, in a chase the other ship chooses the direction. The bar drains instead of resetting, so a small slip doesn't wipe out progress. A failure becomes a fight instead of a "you failed" screen. The rewards stay in order (Aggressive 25 > Friendly 20 > angry win 12), so failing on purpose never pays, and Friendly remains the safe choice.
+
+**AI:** Claude pointed out the open questions (how the two modes differ, decay vs reset, flee speed, the failure loophole), researched similar mechanics and proposed the numbers from our ship speeds and screen size. Claude also found that `_maxSpeed` doesn't set ship speed today (cruise speed is about acceleration / drag). I chose the design and approved the numbers. How flee speed is set is still open.
+
+**Who:** Eilon.
+
 ## 2026-12-05 — Combat V1: broadside auto-fire
 
 **Options:** A fire button / broadsides that fire on their own when the enemy is beside the ship / keep the old chance roll (`aggressiveWinChance`).
