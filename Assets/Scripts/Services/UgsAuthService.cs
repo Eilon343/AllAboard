@@ -7,7 +7,8 @@ using UnityEngine;
 
 public class UgsAuthService : IAuthService
 {
-    const string EnvironmentName = "development";
+    // UGS environment used during initialization.
+    public const string EnvironmentName = "development";
     public string PlayerId
     {  get; private set; }
 
