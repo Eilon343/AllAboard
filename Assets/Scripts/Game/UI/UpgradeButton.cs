@@ -25,5 +25,5 @@ public class UpgradeButton : MonoBehaviour
         //if (hp != null) hp.Show();
     }
 
-    void Show() => label.text = IsMax ? "HP max" : $"HP {Level + 1}: {Cost}";
+    public void Show() => label.text = IsMax ? "HP max" : $"HP {Level + 1}: {Cost}";
 }
