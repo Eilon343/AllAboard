@@ -16,7 +16,7 @@ Unity Gaming Services, **development** environment: anonymous sign-in, username/
 - **Authentication:** every install starts as an anonymous player. Create Account links a username and password to that player and keeps the Player ID. Sign In is offered on an empty guest, for example after a reinstall. Log Out is offered once the progress has reached the cloud.
 - **Cloud Save:** local first. Screens read and write `Services.Save` instantly. Coins and the HP upgrade level are pushed as one `progress` record when returning Home, after an upgrade and when the app goes to the background. Conflict rule: see `DECISIONS.md` (2026-12-09).
 - **Remote Config:** `coins_per_level`, `upgrade_base_cost` and `plunder_reward` are fetched once after sign-in (3 s max) into a runtime copy of `EconomyConfig`. Offline, or on any failure, the ScriptableObject defaults are used. Settings shows `Config: Remote` or `Config: Local SO`.
-- **Reinstall recovery video:** link added after recording.
+- **Reinstall recovery video:** [watch on Google Drive](https://drive.google.com/file/d/1B7vPNtgrs9VvhDJaLrxAAEqBa-QeRO5q/view?usp=drive_link). Log out, sign in, uninstall, reinstall and sign in again: the same Player ID, coins and HP upgrade come back.
 
 ### Data Flow v2
 
