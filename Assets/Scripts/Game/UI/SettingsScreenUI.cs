@@ -29,6 +29,9 @@ public sealed class SettingsScreenUI : MonoBehaviour
 
     [SerializeField] private TMP_Text createAccountButtonText;
 
+    [SerializeField] private AccountScreenUI accountScreen;
+
+    [SerializeField] private AccountTransition accountTransition;
     [Header("Developer Info")]
 
     // Container for development-only information.
@@ -179,6 +182,31 @@ public sealed class SettingsScreenUI : MonoBehaviour
         GUIUtility.systemCopyBuffer = auth.PlayerId;
     }
 
+    // The account button: Create Account for a guest, Log Out for a registered player.
+    public async void OnAccountButton()
+    {
+        if (!AccountTransition.CanLogOut())
+        {
+            accountScreen.OpenCreateAccount();
+            return;
+        }
+
+        createAccountButton.interactable = false;   // no second tap while logging out
+        bool loggedOut = false;
+        try
+        {
+            loggedOut = await accountTransition.LogOutAsync();
+        }
+        catch (System.Exception ex)
+        {
+            Debug.LogWarning($"Log out failed: {ex.GetType().Name}");
+        }
+
+        Refresh();
+        if (!loggedOut && authStatusText != null)
+            authStatusText.text = "Log out needs a connection.";
+    }
+
     #endregion
 
     #region Account State
@@ -204,17 +232,15 @@ public sealed class SettingsScreenUI : MonoBehaviour
 
         if (signInButton != null)
         {
-            signInButton.gameObject.SetActive(!isRegistered);
+            signInButton.gameObject.SetActive(AccountTransition.CanSignIn());
         }
 
-        // Logout remains disabled until safe account
-        // switching and progress synchronization are ready.
+        // Create Account for a guest, Log Out for a registered player: both need a session.
         if (createAccountButton != null)
         {
-            createAccountButton.interactable =
-                isSignedIn && !isRegistered;
+            createAccountButton.interactable = isSignedIn;
         }
-        
+
     }
 
     #endregion

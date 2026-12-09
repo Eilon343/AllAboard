@@ -11,4 +11,6 @@ public class PlayerPrefsSaveService : ISaveService
     }
     public Task LoadAsync() => Task.CompletedTask;
     public Task PushAsync() => Task.CompletedTask;
+    public bool IsDirty => false;
+    public void ClearLocalProgress() { }
 }

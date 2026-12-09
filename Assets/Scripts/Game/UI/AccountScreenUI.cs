@@ -13,6 +13,8 @@ public sealed class AccountScreenUI : MonoBehaviour
 {
     #region Inspector References
 
+    [SerializeField] private AccountTransition accountTransition;
+
     [Header("Navigation")]
     [SerializeField] private SettingsScreenUI settingsScreen;
 
@@ -164,12 +166,9 @@ public sealed class AccountScreenUI : MonoBehaviour
             return;
         }
 
-        // Temporary protection until account-safe
-        // cloud save switching is implemented.
-        if (!createAccount)
+        if (!createAccount && !AccountTransition.CanSignIn())
         {
-            errorText.text =
-                "Account switching is not ready yet.";
+            errorText.text = "Sign in is only available on a fresh install.";
             return;
         }
 
@@ -179,9 +178,10 @@ public sealed class AccountScreenUI : MonoBehaviour
 
         try
         {
-            await Services.Auth.SignUpAsync(
-                username,
-                password);
+            if (createAccount)
+                await Services.Auth.SignUpAsync(username, password);
+            else
+                await accountTransition.SignInAsync(username, password);
 
             success = true;
         }
@@ -191,8 +191,9 @@ public sealed class AccountScreenUI : MonoBehaviour
             Debug.LogWarning(
                 $"Authentication failed: {ex.GetType().Name}");
 
-            errorText.text =
-                "Account creation failed. Check your details or connection.";
+            errorText.text = createAccount
+                ? "Account creation failed. Check your details or connection."
+                : "Sign in failed. Check your details or connection.";
         }
         finally
         {

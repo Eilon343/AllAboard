@@ -19,30 +19,52 @@ public class UgsAuthService : IAuthService
         {
             var options = new InitializationOptions().SetEnvironmentName(EnvironmentName);
             await UnityServices.InitializeAsync(options);
-            if (!AuthenticationService.Instance.IsSignedIn)
-                await AuthenticationService.Instance.SignInAnonymouslyAsync();
-            Debug.Log($"Player {AuthenticationService.Instance.PlayerId}");
-            PlayerId = AuthenticationService.Instance.PlayerId;
-            IsSignedIn = true;
-
-            // Refresh Account details
-            try
-            {
-                await RefreshPlayerInfoAsync();
-            }
-            catch (System.Exception ex)
-            {
-                Debug.LogWarning(
-                    $"Player info unavailable: {ex.GetType().Name}");
-            }
-
-            return true;
         }
         catch (Exception e)
         {
             Debug.LogWarning($"Offline: {e.Message}");
             IsSignedIn = false;
             return false;
+        }
+        return await SignInAsGuestAsync();
+    }
+
+    void CaptureIdentity()
+    {
+        var auth = AuthenticationService.Instance;
+        IsSignedIn = auth.IsSignedIn;
+        PlayerId = auth.IsSignedIn ? auth.PlayerId : null;
+    }
+
+    public async Task<bool> SignInAsGuestAsync()
+    {
+        try
+        {
+            if (!AuthenticationService.Instance.IsSignedIn)
+                await AuthenticationService.Instance.SignInAnonymouslyAsync();
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning($"Offline: {e.Message}");
+            CaptureIdentity();
+            return false;
+        }
+        CaptureIdentity();
+        Debug.Log($"Player {PlayerId}");
+        await TryRefreshPlayerInfoAsync();
+        return true;
+    }
+
+    // The username comes from player info, failing to fetch it must not fail the sign-in.
+    async Task TryRefreshPlayerInfoAsync()
+    {
+        try
+        {
+            await RefreshPlayerInfoAsync();
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning($"Player info unavailable: {ex.GetType().Name}");
         }
     }
 
@@ -84,28 +106,34 @@ public class UgsAuthService : IAuthService
     /// Authenticates an existing player account.
     /// Account switching requires save coordination.
     /// </summary>
-    public async Task SignInAsync(
-        string username,
-        string password)
+    public async Task SignInAsync(string username, string password)
     {
         var auth = AuthenticationService.Instance;
-
-        if (auth.IsSignedIn)
+        auth.SignOut();   // the empty guest; credentials kept, so a failure can return to it
+        try
         {
-            throw new System.InvalidOperationException(
-                "Account switching is not ready yet.");
+            await auth.SignInWithUsernamePasswordAsync(username, password);
         }
+        catch
+        {
+            await SignInAsGuestAsync();   // back to the same guest, so the game stays playable
+            throw;                        // the panel shows the error
+        }
+        CaptureIdentity();
+        await TryRefreshPlayerInfoAsync();
+    }
 
-        await auth.SignInWithUsernamePasswordAsync(
-            username,
-            password);
+    public void SignOut()
+    {
+        AuthenticationService.Instance.SignOut(clearCredentials: true);   // forget the session: the next guest is a new player
+        CaptureIdentity();
     }
 
     #endregion
 
     #region Player Information
 
-// Returns the username associated with the current player.
+    // Returns the username associated with the current player.
     public string Username =>
         AuthenticationService.Instance.IsSignedIn
             ? AuthenticationService.Instance.PlayerInfo?.Username

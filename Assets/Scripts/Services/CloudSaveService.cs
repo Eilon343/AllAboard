@@ -11,16 +11,18 @@ public class CloudSaveService : ISaveService
     readonly ISaveService _local = new PlayerPrefsSaveService();
     readonly IAuthService _auth;
     readonly HashSet<string> _syncedkeys;
+
+    Task _lastPush = Task.CompletedTask;
     public CloudSaveService(IAuthService authService, IEnumerable<string> syncedKeys)
     {
         _auth = authService;
         _syncedkeys = new HashSet<string>(syncedKeys);
     }
 
-    bool IsDirty
+    public bool IsDirty
     {
         get =>  _local.GetInt(DirtyKey) == 1;
-        set => _local.SetInt(DirtyKey, value ? 1 : 0);
+        private set => _local.SetInt(DirtyKey, value ? 1 : 0);
     }
     public int GetInt(string key, int fallback = 0) => _local.GetInt(key, fallback);
 
@@ -65,7 +67,19 @@ public class CloudSaveService : ISaveService
             Debug.LogWarning($"Cloud save: load failed, using the local save: {ex.Message}");
         }
     }
-    public async Task PushAsync()
+
+    // Each push waits for the one before it, so awaiting PushAsync also waits for a push already in flight.
+    public Task PushAsync()
+    {
+        _lastPush = PushAfterAsync(_lastPush);
+        return _lastPush;
+    }
+    async Task PushAfterAsync(Task previous)
+    {
+        await previous;  // never throws: PushOnceAsync catches its own errors
+        await PushOnceAsync();
+    }
+    async Task PushOnceAsync() // was: public async Task PushAsync()
     {
         if (!IsDirty || !_auth.IsSignedIn) return; //nothing new or offline
         var data = new ProgressData { savedAt = DateTime.UtcNow.ToString("o") };
@@ -83,5 +97,15 @@ public class CloudSaveService : ISaveService
             IsDirty = true; //failed, try again at the next checkpoint
             Debug.LogWarning($"Cloud save: push failed, will retry: {ex.Message}");
         }
+    }
+
+    // Empties this phone's progress before the identity changes. The cloud keeps it.
+    public void ClearLocalProgress()
+    {
+        foreach (var key in _syncedkeys)
+        {
+            _local.SetInt(key, 0);
+        }
+        IsDirty = false;
     }
 }
