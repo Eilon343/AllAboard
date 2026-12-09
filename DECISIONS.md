@@ -3,6 +3,20 @@
 
 A few decisions we made while putting together the first version of **All Aboard!**. We're keeping this log short and adding to it as we actually make choices.
 
+## 2026-12-09 - Android Auto Backup off
+
+**Problem (seen on device):** after uninstalling and reinstalling, the game started as an old guest with 47 coins and HP level 4 instead of an empty guest. Android Auto Backup (on by default) had restored old PlayerPrefs, including an old UGS session. Sign-in is only offered to an empty guest, so the reinstalled game showed only Create Account and the reinstall recovery flow could not start.
+
+**Chose:** turn Auto Backup off with `android:allowBackup="false"`. `Assets/Editor/DisableAndroidBackup.cs` (`IPostGenerateGradleAndroidProject`) adds it to the generated `unityLibrary` manifest on every Android build, so Player Settings and the manifest templates stay untouched.
+
+**Why:** progress lives in Cloud Save and is restored by signing in, so a device backup is not needed. A restored stale session makes "reinstall" ambiguous and can bring back an old guest's progress.
+
+**Status:** compiles in the Editor. Pending: rebuild, check the build log for `DisableAndroidBackup`, then uninstall and reinstall on the device and confirm the game starts as an empty guest with Sign In visible.
+
+**Note:** the `d3d12: Attempting to bind a NULL or empty texture` errors in the Editor Console are not related to these changes. They appeared after the Android build: the TextMesh Pro fallback font is dynamic with "Clear Dynamic Data on Build", so its atlas texture is emptied by the build. Editor only; restarting the Editor clears them.
+
+**Who:** Dor. **Related Jira:** SCRUM-19 (M6-5, M6-14). **AI assistance:** Claude found the cause in the screen recording and wrote the build script.
+
 ## 2026-12-09 - Save safety and offline reconnect
 
 Three fixes to the known limitations of the account transitions entry below. They keep its rules (sign-in only from an empty guest, local progress cleared on every identity change) and the conflict policy.
