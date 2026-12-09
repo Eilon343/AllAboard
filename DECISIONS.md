@@ -3,6 +3,37 @@
 
 A few decisions we made while putting together the first version of **All Aboard!**. We're keeping this log short and adding to it as we actually make choices.
 
+## 2026-12-09 - Authentication UI architecture
+
+**Decision:** Use one reusable authentication panel for account creation and sign-in, based on the existing Settings UI, reusing its wooden frame, buttons, layout conventions and visual assets.
+
+**Architecture:** Authentication buttons → AccountScreenUI → IAuthService → UgsAuthService → Unity Authentication SDK.
+
+Cloud progress synchronization remains the responsibility of ISaveService and CloudSaveService, coordinated with authentication when the active player changes.
+
+**Rationale:** Avoid duplicate UI implementations and assets; maintain visual consistency; keep SDK calls outside UI components; preserve anonymous player progress when linking credentials; prevent mixing progress between accounts.
+
+**Implementation requirements:**
+- Shared username and password form with Create Account and Sign In modes.
+- Password visibility control, loading state and readable validation errors.
+- Safe account switching and progress restoration.
+- No password storage or logging.
+- Responsive anchors under SafeAreaPanel, with nested layout groups and device testing.
+
+**Status:** Dor approved the architecture and created the panel foundation. Backend integration and runtime validation pending.
+
+**Who:** Dor. Eilon integration review pending.
+
+## 2026-12-08 - Settings UI and sound synchronization
+
+**Chose:** Reuse existing wooden UI sprites and a shared SettingsService for both sound controls. Keep Settings Content offsets Left 90, Right 90, Top 240, Bottom 110. Display Player ID and developer diagnostics from service data.
+
+**Temporary implementation:** SoundToggleUI polls the shared sound state and refreshes only when it changes. An initial event-based UI implementation caused a runtime exception and was reverted. The cause has not been established.
+
+**Deferred:** Lifecycle-safe event subscriptions, wheel animation, atlas optimization and remaining cosmetic polish. Settings changes were pushed for review according to Dor; clean-checkout validation remains pending.
+
+**Who:** Dor.
+
 ## 2026-12-06 — Cloud Save: local first, pushed at checkpoints
 
 **Options:** Make `ISaveService` async everywhere / keep it synchronous and sync the cloud behind it (local first) / write to the cloud on every `SetInt`.
@@ -329,6 +360,48 @@ This model assumes positive combined fleet strength and may incorporate HP, cann
 **AI:** Helped us brainstorm and refine the pitch. The game idea came from our team discussions.
 
 **Who:** Dor and Eilon.
+
+## 2026-12-09 - Authentication checkpoint and account state management
+
+### Verified implementation
+
+- Enabled Unity Username & Password authentication.
+- Successfully linked credentials to an existing anonymous player.
+- Preserved the original Player ID and cloud progress.
+- Displayed the authenticated username in Settings.
+- Reused the Settings design for the shared Authentication panel.
+- Verified development environment initialization and Cloud Save loading.
+
+### Decisions
+
+- Use Unity Authentication instead of Google Sign-In for Milestone 6.
+- Keep authentication and save responsibilities separated.
+- Reuse one authentication panel for registration and sign-in.
+- Use uGUI components consistently for Canvas-based UI.
+- Registered accounts display Log Out instead of Create Account and hide Sign In.
+- Keep logout disabled until safe account switching is implemented.
+- Preserve responsive layouts and SafeAreaPanel anchoring.
+
+### Known limitations and technical debt
+
+- Explicit username/password sign-in and safe logout are pending.
+- Account-scoped local saves and conflict handling require integration review.
+- Guest and unavailable account information must be distinguished.
+- Player ID alignment requires improvement.
+- Physical device and keyboard testing are pending.
+- Investigate the previously observed destroyed Image exception during scene transitions.
+- Sound toggle synchronization currently uses a temporary polling approach.
+- Remote Config is not yet integrated.
+
+### Status
+
+Authentication registration checkpoint verified. Full account recovery and milestone acceptance testing remain pending.
+
+Related Jira: SCRUM-19.
+
+### Deferred systems
+
+Preserve existing design and implementation plans for sound, water, anchor, wind, sails, compass, modular ships, UI atlas and performance improvements.
 
 ---
 

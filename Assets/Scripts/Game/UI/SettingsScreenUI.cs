@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 /// <summary>
 /// Controls the Settings screen.
@@ -16,8 +17,17 @@ public sealed class SettingsScreenUI : MonoBehaviour
     [SerializeField]
     private TMP_Text playerIdText;
 
+    [SerializeField] private TMP_Text usernameText;
+
     // Displays the current authentication state.
     [SerializeField] private TMP_Text authStatusText;
+
+    [Header("Account Actions")] [SerializeField]
+    private Button createAccountButton;
+
+    [SerializeField] private Button signInButton;
+
+    [SerializeField] private TMP_Text createAccountButtonText;
 
     [Header("Developer Info")]
 
@@ -75,6 +85,17 @@ public sealed class SettingsScreenUI : MonoBehaviour
     /// </summary>
     public void Refresh()
     {
+        // Show Guest if there is no info available
+        if (usernameText != null)
+        {
+            var username = Services.Auth?.Username;
+
+            usernameText.text =
+                string.IsNullOrEmpty(username)
+                    ? "Guest / Unknown"
+                    : username;
+        }
+
         // Authentication is initialized by Bootstrap.
         var auth = Services.Auth;
 
@@ -140,6 +161,7 @@ public sealed class SettingsScreenUI : MonoBehaviour
             saveSchemaText.text =
                 $"Save Schema: v{ProgressData.CurrentVersion}";
         }
+        RefreshAccountActions();
     }
 
     /// <summary>
@@ -155,6 +177,44 @@ public sealed class SettingsScreenUI : MonoBehaviour
         }
 
         GUIUtility.systemCopyBuffer = auth.PlayerId;
+    }
+
+    #endregion
+
+    #region Account State
+
+    /// <summary>
+    /// Updates account actions based on the current identity.
+    /// </summary>
+    private void RefreshAccountActions()
+    {
+        var auth = Services.Auth;
+
+        bool isSignedIn = auth != null && auth.IsSignedIn;
+
+        bool isRegistered = isSignedIn &&
+                            !string.IsNullOrEmpty(auth.Username);
+
+        if (createAccountButtonText != null)
+        {
+            createAccountButtonText.text = isRegistered
+                ? "LOG OUT"
+                : "CREATE ACCOUNT";
+        }
+
+        if (signInButton != null)
+        {
+            signInButton.gameObject.SetActive(!isRegistered);
+        }
+
+        // Logout remains disabled until safe account
+        // switching and progress synchronization are ready.
+        if (createAccountButton != null)
+        {
+            createAccountButton.interactable =
+                isSignedIn && !isRegistered;
+        }
+        
     }
 
     #endregion
