@@ -9,7 +9,7 @@ public class PlayerPrefsSaveService : ISaveService
         PlayerPrefs.SetInt(key, value);
         PlayerPrefs.Save();                  // write now: the phone may close us any time
     }
-    public Task LoadAsync() => Task.CompletedTask;
+    public Task<bool> LoadAsync() => Task.FromResult(true);
     public Task PushAsync() => Task.CompletedTask;
     public bool IsDirty => false;
     public void ClearLocalProgress() { }

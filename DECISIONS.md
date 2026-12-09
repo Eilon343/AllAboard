@@ -3,6 +3,151 @@
 
 A few decisions we made while putting together the first version of **All Aboard!**. We're keeping this log short and adding to it as we actually make choices.
 
+## 2026-12-09 - Save safety and offline reconnect
+
+Three fixes to the known limitations of the account transitions entry below. They keep its rules (sign-in only from an empty guest, local progress cleared on every identity change) and the conflict policy.
+
+### 1. Never play on an account that did not load
+
+**Problem:** if the Cloud Save load failed right after a successful username/password sign-in, the game went on with the cleared (empty) local save. The next reward marked it dirty, and the next push overwrote the account's real progress.
+
+**Fix:** `ISaveService.LoadAsync()` now returns `Task<bool>`: true when the device holds the signed-in player's progress, false when offline or the load failed. When it is false after a sign-in, `AccountTransition` signs out, starts a new empty guest and the sign-in panel shows the error. Nothing is lost: sign-in is only offered to an empty guest. Sign-in also waits for a push already in flight before clearing the local save.
+
+### 2. The dirty flag is cleared only after the server confirms
+
+**Problem:** `save.dirty` was cleared before the upload. If Android killed the app during the upload, the next start was not dirty and the older cloud record overwrote the device.
+
+**Fix:** the flag stays set during the upload and is cleared only after Cloud Save confirms it, and only if no synced key changed meanwhile (`_changedDuringPush`). A failed or interrupted push is retried at the next checkpoint.
+
+### 3. Sync when back online, without a restart
+
+**Problem:** a game started offline stayed signed out until the next launch.
+
+**Fix:** `Bootstrap.SyncAsync()` runs at checkpoints: back to Home (`ScreenFlow.Home`) and back from the background (`OnApplicationPause(false)`). Signed in: push. Signed out: try `Auth.StartAsync()` again, at most every 30 seconds, then `Save.LoadAsync()`. Offline changes are dirty, so the device wins and they are pushed. The cached session is resumed, so it is the same player who owns the progress on the device. Remote Config is not fetched again; a session that started offline keeps the local defaults until the next launch.
+
+### Verification
+
+- Unity compilation: no errors.
+- 18 edit-mode tests (`Assets/Scripts/Tests/EditMode`) passed in the Unity Test Runner: CloudSaveService local behaviour while signed out (dirty flag, failed load, offline push, clearing progress keeps device preferences) and Remote Config validation and fallback (including that `EconomyConfig.asset` is not modified).
+- Manual Editor test by Dor: create account, log out, sign in, log out and sign in again with a second account; the right progress was shown each time.
+- Pending: airplane mode and reconnect on a physical Android device, reinstall recovery.
+
+**Who:** Dor. Eilon to review: the fixes touch `CloudSaveService`, `AccountTransition` and `Bootstrap`.
+
+**Related Jira:** SCRUM-19 (M6-8, M6-9).
+
+**AI assistance:** Claude found the three issues in a source review, wrote the fixes and the edit-mode tests, and ran the tests in Dor's Unity Editor. Dor tested the account flow manually.
+
+## 2026-12-09 - Remote Config with ScriptableObject defaults
+
+**Options:** Change the values inside the EconomyConfig asset at runtime / wrap the existing `IConfigService` and hand out a runtime copy / read Remote Config directly from gameplay scripts.
+
+**Chose:** `UgsConfigService : IConfigService` in `Assets/Scripts/Services`. It starts with the Bootstrap ScriptableObjects (`EconomyConfig`, `CombatConfig`) as the active config, so the game works offline from the first frame. After sign-in and the Cloud Save load, Bootstrap calls `FetchAsync` once. On success it creates a runtime copy of `EconomyConfig` (`Object.Instantiate`) and sets three fields on the copy:
+- `coins_per_level` → `coinsPerLevel` (0-1000)
+- `upgrade_base_cost` → `upgradeBaseCost` (1-100000)
+- `plunder_reward` → `plunderReward` (0-1000)
+
+**Init order:** local config defaults → Auth → Cloud Save load → Remote Config fetch → Settings → PlayerHealth → Home. PlayerHealth comes after the fetch, so max HP uses the final config.
+
+**Fallback policy:** the local ScriptableObject values stay active, and `Source` reports `Local SO`, when:
+- the player is not signed in;
+- the request fails or takes longer than 3 seconds (a late answer is ignored);
+- the SDK answers with cached or default values instead of a fresh remote response;
+- any of the three keys is missing, not an integer or outside its range (all three or none).
+
+Only a fresh, valid response sets `Source` to `Remote`, shown in Settings as `Config: Remote`. Combat tuning stays local. Values are fetched once per app start; a dashboard change takes effect after a restart.
+
+**Why:** Gameplay already reads every number through `Services.Config.Economy` (`CombatEncounter`, `EncounterShip`, `UpgradeButton`, `Bootstrap`, `AccountTransition`), so nothing outside Services and Bootstrap changes. The assets on disk are never modified, so the economy sheet and git stay the source of the defaults. Ignoring cached values keeps the reported source honest for this milestone.
+
+**Assembly reference:** `Services.asmdef` now references `Unity.Services.RemoteConfig` (from `com.unity.remote-config-runtime` 4.0.4, installed by `com.unity.remote-config` 4.3.1). SDK calls stay inside the Services assembly.
+
+**Status:** Implemented. Unity compilation and runtime tests (online `Config: Remote`, a changed value affecting gameplay after restart, offline defaults, asset unchanged) are pending.
+
+**Who:** Dor. Bootstrap change coordinated with Eilon.
+
+**Related Jira:** SCRUM-19 / M6-10.
+
+**AI assistance:** Claude read the installed SDK source to confirm the API and its failure behaviour, and wrote the implementation for review.
+
+## 2026-12-09 - Account transitions and cloud save conflict policy
+
+### Account transitions
+
+- Account creation links credentials to the existing anonymous player.
+- Sign-in to an existing account is currently restricted to guests without coins or HP upgrades.
+- Registered players can log out after their pending progress has been successfully synchronized.
+- Local gameplay progress is cleared when changing player identity.
+- Device preferences, including sound settings, are preserved.
+
+### Cloud save conflict policy
+
+- Progress is synchronized as a complete record.
+- Local progress wins when unsynchronized local changes exist.
+- Cloud progress wins when no unsynchronized local changes exist.
+- The current implementation uses last-write-wins for competing cloud writes.
+- Multi-device offline progress merging is not supported.
+
+### Verification
+
+Account creation, logout, invalid credentials, sign-in and progress restoration were tested successfully in the Unity Editor.
+
+### Known limitations
+
+- ~~Failed cloud loading after successful authentication requires additional protection.~~ Resolved: see "Save safety and offline reconnect".
+- ~~Dirty flags must remain reliable until server acknowledgment.~~ Resolved: see "Save safety and offline reconnect".
+- ~~Offline reconnection requires further validation and implementation.~~ Implemented: see "Save safety and offline reconnect". Device validation pending.
+- An intermittent logout failure was observed after changing the Device Simulator scale.
+- Physical Android testing and reinstall recovery remain pending.
+
+**Who:** Dor and Eilon.
+
+**Related Jira:** SCRUM-19.
+
+**AI assistance:** ChatGPT and Claude assisted with architecture, implementation guidance and source review.
+
+## 2026-12-09 - Authentication checkpoint and account state management
+
+### Verified implementation
+
+- Enabled Unity Username & Password authentication.
+- Successfully linked credentials to an existing anonymous player.
+- Preserved the original Player ID and cloud progress.
+- Displayed the authenticated username in Settings.
+- Reused the Settings design for the shared Authentication panel.
+- Verified development environment initialization and Cloud Save loading.
+
+### Decisions
+
+- Use Unity Authentication instead of Google Sign-In for Milestone 6.
+- Keep authentication and save responsibilities separated.
+- Reuse one authentication panel for registration and sign-in.
+- Use uGUI components consistently for Canvas-based UI.
+- Registered accounts display Log Out instead of Create Account and hide Sign In.
+- Keep logout disabled until safe account switching is implemented.
+- Preserve responsive layouts and SafeAreaPanel anchoring.
+
+### Known limitations and technical debt
+
+- Explicit username/password sign-in and safe logout are pending.
+- Account-scoped local saves and conflict handling require integration review.
+- Guest and unavailable account information must be distinguished.
+- Player ID alignment requires improvement.
+- Physical device and keyboard testing are pending.
+- Investigate the previously observed destroyed Image exception during scene transitions.
+- Sound toggle synchronization currently uses a temporary polling approach.
+- Remote Config is not yet integrated.
+
+### Status
+
+Authentication registration checkpoint verified. Full account recovery and milestone acceptance testing remain pending.
+
+Related Jira: SCRUM-19.
+
+### Deferred systems
+
+Preserve existing design and implementation plans for sound, water, anchor, wind, sails, compass, modular ships, UI atlas and performance improvements.
+
+
 ## 2026-12-09 - Authentication UI architecture
 
 **Decision:** Use one reusable authentication panel for account creation and sign-in, based on the existing Settings UI, reusing its wooden frame, buttons, layout conventions and visual assets.
@@ -361,47 +506,6 @@ This model assumes positive combined fleet strength and may incorporate HP, cann
 
 **Who:** Dor and Eilon.
 
-## 2026-12-09 - Authentication checkpoint and account state management
-
-### Verified implementation
-
-- Enabled Unity Username & Password authentication.
-- Successfully linked credentials to an existing anonymous player.
-- Preserved the original Player ID and cloud progress.
-- Displayed the authenticated username in Settings.
-- Reused the Settings design for the shared Authentication panel.
-- Verified development environment initialization and Cloud Save loading.
-
-### Decisions
-
-- Use Unity Authentication instead of Google Sign-In for Milestone 6.
-- Keep authentication and save responsibilities separated.
-- Reuse one authentication panel for registration and sign-in.
-- Use uGUI components consistently for Canvas-based UI.
-- Registered accounts display Log Out instead of Create Account and hide Sign In.
-- Keep logout disabled until safe account switching is implemented.
-- Preserve responsive layouts and SafeAreaPanel anchoring.
-
-### Known limitations and technical debt
-
-- Explicit username/password sign-in and safe logout are pending.
-- Account-scoped local saves and conflict handling require integration review.
-- Guest and unavailable account information must be distinguished.
-- Player ID alignment requires improvement.
-- Physical device and keyboard testing are pending.
-- Investigate the previously observed destroyed Image exception during scene transitions.
-- Sound toggle synchronization currently uses a temporary polling approach.
-- Remote Config is not yet integrated.
-
-### Status
-
-Authentication registration checkpoint verified. Full account recovery and milestone acceptance testing remain pending.
-
-Related Jira: SCRUM-19.
-
-### Deferred systems
-
-Preserve existing design and implementation plans for sound, water, anchor, wind, sails, compass, modular ships, UI atlas and performance improvements.
 
 ---
 

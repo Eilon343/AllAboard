@@ -9,7 +9,7 @@ public class ScreenFlow : MonoBehaviour
     }
     public void Home()
     {
-        _ = Services.Save.PushAsync();
+        _ = Bootstrap.SyncAsync();   // push, or reconnect and sync if the game started offline
         SceneManager.LoadScene("Home");
     }
 }

@@ -21,18 +21,27 @@ encounter types and full audio are planned, not built.
 ## Architecture
 - **Scenes:** Bootstrap (scene 0, no UI) → Home (scene 1) ⇄ Level (scene 2).
   Bootstrap is first in the Scene List and runs once; after that only Home and Level load.
-- **Init order** in `Bootstrap.Awake()` (`Assets/Scripts/Game/Core/Bootstrap.cs`): `DontDestroyOnLoad`, then
-  1. `Services.Save = new PlayerPrefsSaveService()`
-  2. `Services.Config = new ScriptableObjectConfigService(economyConfig, combatConfig)` (the assets
+- **Init order** (`Assets/Scripts/Game/Core/Bootstrap.cs`): `Awake` calls `DontDestroyOnLoad`, then the async `Start`:
+  1. `Services.Config = new UgsConfigService(economyConfig, combatConfig)` (local defaults: the assets
      from Bootstrap's fields in the Bootstrap scene)
-  3. `Services.Settings = new SettingsService(Services.Save)` (needs Save, so it comes after)
-  4. `Services.PlayerHealth = new ShipHealth(maxHp)` (max HP from the saved upgrade level)
-  5. load Home
+  2. `Services.Auth = new UgsAuthService()`, `await StartAsync()` (UGS `development`, anonymous or cached session)
+  3. `Services.Save = new CloudSaveService(...)`, `await LoadAsync()` (before anyone reads the save)
+  4. `await config.FetchAsync(...)` (Remote Config, only when signed in, 3 s max)
+  5. `Services.Settings = new SettingsService(Services.Save)`
+  6. `Services.PlayerHealth = new ShipHealth(maxHp)` (max HP from the saved upgrade level and the final config)
+  7. load Home
+  `Bootstrap.SyncAsync()` runs at checkpoints (back to Home, back from the background): push when signed in,
+  otherwise try to sign in again (at most every 30 s) and sync. Rules and fallbacks: `DECISIONS.md` (2026-12-09).
 - **Services** (`Assets/Scripts/Services`), each behind an interface:
-  - `ISaveService` (GetInt / SetInt) → `PlayerPrefsSaveService`. The only class that touches PlayerPrefs.
+  - `IAuthService` → `UgsAuthService`: anonymous sign-in, username/password sign-up (links the guest) and
+    sign-in, sign-out. `AccountTransition` (Home) coordinates sign-in and log-out with the save.
+  - `ISaveService` (GetInt / SetInt, LoadAsync / PushAsync) → `CloudSaveService`: local first on
+    `PlayerPrefsSaveService` (the only class that touches PlayerPrefs), synced as one Cloud Save `progress`
+    record (`coins`, `upgrade.hp`) at checkpoints.
   - `ISettingsService` (SoundOn) → `SettingsService`. Saves `SoundOn` through `ISaveService`
     (key `settings.soundOn`, on by default) and mutes or unmutes the game with `AudioListener.volume`.
-  - `IConfigService` (Economy) → `ScriptableObjectConfigService`. Hands out `EconomyConfig`, a
+  - `IConfigService` (Economy) → `UgsConfigService` (Remote Config overrides `coins_per_level`,
+    `upgrade_base_cost` and `plunder_reward` on a runtime copy; the assets stay the defaults). Hands out `EconomyConfig`, a
     ScriptableObject with every economy number (rewards, prices, upgrade curve, `UpgradeCost(level)`).
     Values live in `Assets/Config/EconomyConfig.asset` and match our economy sheet (linked in the README).
     It also hands out `CombatConfig` (`Assets/Config/CombatConfig.asset`): every combat tuning number
@@ -51,8 +60,9 @@ encounter types and full audio are planned, not built.
     `Assets/Prefabs/UI/SoundToggle.prefab` reads and sets `Services.Settings.SoundOn` and swaps the
     sound on/off sprite (`Assets/Sprites/UI/SoundToggle`).
 - **Two assemblies:** `Game.asmdef` (`Assets/Scripts/Game`) references `Services`,
-  `Unity.TextMeshPro` and `Unity.InputSystem`. `Services.asmdef` references nothing:
-  Services never references Game.
+  `Unity.TextMeshPro` and `Unity.InputSystem`. `Services.asmdef` references only the UGS packages
+  (Core, Environments, Authentication, Cloud Save, Remote Config): Services never references Game.
+  Edit-mode tests: `Assets/Scripts/Tests/EditMode` (`Tests.EditMode.asmdef`), run from the Test Runner.
 - **Editor only** (`Assets/Editor/PlayFromBootstrap.cs`): Tools ▸ Play From Bootstrap makes Play
   start in Bootstrap, then return to the scene you were editing. Not in builds.
 - **Screen fit:** each screen has `SafeAreaFitter` on its main panel only, never on the Canvas.

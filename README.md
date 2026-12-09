@@ -9,6 +9,69 @@
 A one-thumb, hybrid-casual sailing game. Players will steer a ship, choose whether to befriend or attack passing vessels, and use rewards to upgrade their ship across short 1–3 minute runs.
 The current build features a playable sailing and encounter loop, Friendly/Aggressive interactions, persistent coin rewards, HP upgrades, reusable UI prefabs, a shared economy configuration and Combat V1. Advanced sailing physics and procedural world generation are planned for future milestones.
 
+## Milestone 6 — Online services (UGS)
+
+Unity Gaming Services, **development** environment: anonymous sign-in, username/password accounts, Cloud Save and Remote Config. The game stays playable offline on the local save and the local config.
+
+- **Authentication:** every install starts as an anonymous player. Create Account links a username and password to that player and keeps the Player ID. Sign In is offered on an empty guest, for example after a reinstall. Log Out is offered once the progress has reached the cloud.
+- **Cloud Save:** local first. Screens read and write `Services.Save` instantly. Coins and the HP upgrade level are pushed as one `progress` record when returning Home, after an upgrade and when the app goes to the background. Conflict rule: see `DECISIONS.md` (2026-12-09).
+- **Remote Config:** `coins_per_level`, `upgrade_base_cost` and `plunder_reward` are fetched once after sign-in (3 s max) into a runtime copy of `EconomyConfig`. Offline, or on any failure, the ScriptableObject defaults are used. Settings shows `Config: Remote` or `Config: Local SO`.
+- **Reinstall recovery video:** link added after recording.
+
+### Data Flow v2
+
+```mermaid
+flowchart TB
+    subgraph Startup["Bootstrap (runs once)"]
+        B1["1. Config defaults<br/>UgsConfigService + EconomyConfig / CombatConfig SO"] --> B2["2. Auth<br/>UgsAuthService.StartAsync"]
+        B2 --> B3["3. Save<br/>CloudSaveService.LoadAsync"]
+        B3 --> B4["4. Remote Config<br/>FetchAsync, 3 s, only if signed in"]
+        B4 --> B5["5. SettingsService"] --> B6["6. ShipHealth (max HP from config)"] --> B7["7. Load Home"]
+    end
+
+    subgraph UGS["Unity Gaming Services (development)"]
+        UA[("Authentication<br/>anonymous + username/password")]
+        UCS[("Cloud Save<br/>player record: progress")]
+        URC[("Remote Config<br/>coins_per_level, upgrade_base_cost, plunder_reward")]
+    end
+
+    subgraph Device["Device"]
+        PP[("PlayerPrefs<br/>coins, upgrade.hp, save.dirty,<br/>settings.soundOn, UGS session")]
+        SO[("EconomyConfig / CombatConfig<br/>ScriptableObject defaults")]
+    end
+
+    subgraph UI["Home screens"]
+        Settings["SettingsScreenUI<br/>Player ID, username, Config source"]
+        AuthPanel["AccountScreenUI<br/>create account / sign in"]
+    end
+
+    AT["AccountTransition<br/>sign in: clear local, sign in, load<br/>log out: push, clear local, new guest"]
+    Auth["IAuthService → UgsAuthService"]
+    Save["ISaveService → CloudSaveService"]
+    Config["IConfigService → UgsConfigService<br/>runtime copy of EconomyConfig"]
+    Game["Gameplay<br/>CoinCounter, UpgradeButton,<br/>CombatEncounter, EncounterShip"]
+
+    B2 -.-> Auth
+    B3 -.-> Save
+    B4 -.-> Config
+
+    Settings --> AuthPanel
+    Settings -->|Log Out| AT
+    AuthPanel -->|Create Account| Auth
+    AuthPanel -->|Sign In| AT
+    AT --> Auth
+    AT --> Save
+    Auth <--> UA
+
+    Game -->|GetInt / SetInt| Save
+    Save -->|instant| PP
+    Save -->|load at start, push at checkpoints| UCS
+
+    Game -->|rewards, upgrade cost, max HP| Config
+    Config -->|fresh valid values| URC
+    Config -->|offline / failure / timeout| SO
+```
+
 ## Mechanics Lab — Research & Prototyping
 
 All Aboard! has a separate web-based Mechanics Lab for experimenting with gameplay systems before integrating them into Unity.
