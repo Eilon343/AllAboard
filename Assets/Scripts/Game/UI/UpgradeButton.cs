@@ -18,11 +18,12 @@ public class UpgradeButton : MonoBehaviour
         if (IsMax || coins.Coins < Cost) return;
         coins.Add(-Cost);
         Services.Save.SetInt(LevelKey, Level + 1);
+        _ = Services.Save.PushAsync();
         // Apply the purchased hull upgrade.
         Services.PlayerHealth.SetMaxHp(Economy.MaxHp(Level));
         Show();
         //if (hp != null) hp.Show();
     }
 
-    void Show() => label.text = IsMax ? "HP max" : $"HP {Level + 1}: {Cost}";
+    public void Show() => label.text = IsMax ? "HP max" : $"HP {Level + 1}: {Cost}";
 }

@@ -5,4 +5,5 @@ public static class Services
     public static ISettingsService Settings { get; set; }
     public static IConfigService Config { get; set; }
     public static ShipHealth PlayerHealth { get; set; }
+    public static IAuthService Auth { get; set; }
 }

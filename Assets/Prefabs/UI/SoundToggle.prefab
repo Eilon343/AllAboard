@@ -65,7 +65,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 21300000, guid: 6845d50366c5e834e99e131eb4a7b8c8, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -161,6 +161,7 @@ GameObject:
   - component: {fileID: 6747282210255312602}
   - component: {fileID: 6934083130783207147}
   - component: {fileID: 4138834836407938024}
+  - component: {fileID: 4676197008300426239}
   m_Layer: 5
   m_Name: SoundToggle
   m_TagString: Untagged
@@ -250,5 +251,27 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Game::SoundToggleUI
   _icon: {fileID: 7820282384187577017}
-  _soundOnSprite: {fileID: 8466273600923243498, guid: 768000aa7a867fa4a8d2869641240816, type: 3}
-  _soundOffSprite: {fileID: -2307345006189194588, guid: 1133e45448035a044a92159df3145c79, type: 3}
+  _soundOnSprite: {fileID: 21300000, guid: 6845d50366c5e834e99e131eb4a7b8c8, type: 3}
+  _soundOffSprite: {fileID: 21300000, guid: 9d7c875a5ce04864da116d6f93818169, type: 3}
+--- !u!114 &4676197008300426239
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5105234050139752084}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 306cc8c2b49d7114eaa3623786fc2126, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
+  m_IgnoreLayout: 0
+  m_MinWidth: 140
+  m_MinHeight: 140
+  m_PreferredWidth: 140
+  m_PreferredHeight: 140
+  m_FlexibleWidth: 0
+  m_FlexibleHeight: 0
+  m_LayoutPriority: 1
+  m_MaxWidth: -1
+  m_MaxHeight: -1
