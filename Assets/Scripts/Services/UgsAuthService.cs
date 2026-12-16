@@ -9,6 +9,13 @@ public class UgsAuthService : IAuthService
 {
     // UGS environment used during initialization.
     public const string EnvironmentName = "development";
+
+    // Automated tests sign in under their own profile, so they get their own player and Cloud Save.
+    // It is also their analytics userID, which is how to tell their events from a person's.
+    public const string TestProfile = "automated-test";
+    readonly bool _testProfile;
+    public UgsAuthService(bool testProfile = false) => _testProfile = testProfile;
+
     public string PlayerId { get; private set; }
 
     public bool IsSignedIn { get; private set; }
@@ -18,6 +25,16 @@ public class UgsAuthService : IAuthService
         try
         {
             var options = new InitializationOptions().SetEnvironmentName(EnvironmentName);
+            if (_testProfile)
+            {
+                options.SetProfile(TestProfile);
+                UnityServices.ExternalUserId = TestProfile;
+            }
+            else if (UnityServices.ExternalUserId == TestProfile)
+            {
+                // Unity can keep this ID between sessions: never let a person play under the test one.
+                UnityServices.ExternalUserId = "";
+            }
             await UnityServices.InitializeAsync(options);
         }
         catch (Exception e)

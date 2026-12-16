@@ -8,14 +8,15 @@ public class CloudSaveService : ISaveService
 {
     const string DirtyKey = "save.dirty";
     const string ProgressKey = "progress";
-    readonly ISaveService _local = new PlayerPrefsSaveService();
+    readonly ISaveService _local;
     readonly IAuthService _auth;
     readonly HashSet<string> _syncedkeys;
 
     Task _lastPush = Task.CompletedTask;
     bool _changedDuringPush; // a synced key changed while a push was on its way
-    public CloudSaveService(IAuthService authService, IEnumerable<string> syncedKeys)
+    public CloudSaveService(IAuthService authService, IEnumerable<string> syncedKeys, string localPrefix = "")
     {
+        _local = new PlayerPrefsSaveService(localPrefix);
         _auth = authService;
         _syncedkeys = new HashSet<string>(syncedKeys);
     }
