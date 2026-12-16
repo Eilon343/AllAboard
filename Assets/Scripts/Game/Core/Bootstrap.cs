@@ -1,12 +1,16 @@
+using System;
 using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UnityConsent;
 
 // The only script in the Bootstrap scene, the first scene in the Scene List.
 public class Bootstrap : MonoBehaviour
 {
     // Editor only: the scene you were editing when you pressed Play (set by Assets/Editor/PlayFromBootstrap.cs).
     public const string EditorStartSceneKey = "AllAboard.PlayFromBootstrap.StartScene";
+    // Editor only: set for one Play by the Analytics Lab, which must not touch the developer's save or account.
+    public const string EditorTestProfileKey = "AllAboard.AnalyticsLab.TestProfile";
     [SerializeField] EconomyConfig economyConfig;
     [SerializeField] CombatConfig combatConfig;
 
@@ -32,14 +36,29 @@ public class Bootstrap : MonoBehaviour
         // Start every service here, in order
         var config = new UgsConfigService(economyConfig, combatConfig);   // local defaults until Remote Config answers
         Services.Config = config;
-        Services.Auth = new UgsAuthService();
+
+        bool testProfile = false;
+#if UNITY_EDITOR
+        testProfile = UnityEditor.SessionState.GetBool(EditorTestProfileKey, false);
+        if (testProfile)
+        {
+            UnityEditor.SessionState.EraseBool(EditorTestProfileKey);      // this Play only
+            UnityEditor.SessionState.EraseString(EditorStartSceneKey);     // automated runs start at Home
+        }
+#endif
+        Services.Auth = new UgsAuthService(testProfile);
         await Services.Auth.StartAsync();
+        StartAnalytics();   // after StartAsync: that is where UGS initializes
 
         Services.Save = new CloudSaveService(Services.Auth,
-            new[] { CoinCounter.Key, UpgradeButton.LevelKey });   // the keys that sync
+            new[] { CoinCounter.Key, UpgradeButton.LevelKey },    // the keys that sync
+            testProfile ? UgsAuthService.TestProfile + "." : "");
         await Services.Save.LoadAsync();                          // cloud or local, before anyone reads the save
 
         await config.FetchAsync(Services.Auth.IsSignedIn);       // Remote Config after sign-in, 3 s max, defaults on failure
+        // Only a fresh Remote fetch says which Game Override group this player is in.
+        if (config.Source == UgsConfigService.RemoteSource)
+            Services.Analytics.ConfigAssigned(config.AssignmentId, config.Economy.coinsPerLevel);
 
         Services.Settings = new SettingsService(Services.Save);  // now reads the loaded save
 
@@ -71,6 +90,28 @@ public class Bootstrap : MonoBehaviour
 
         SceneManager.LoadScene("Home"); // only now: the first screen
     }
+
+    // Consent, then the analytics service. Runs at start, and again if the game started offline and UGS came up later.
+    static void StartAnalytics()
+    {
+        // Granted only in the Editor and development builds. A release build collects nothing
+        // until a real consent screen asks the player (privacy lesson).
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        const ConsentStatus analyticsConsent = ConsentStatus.Granted;
+#else
+        const ConsentStatus analyticsConsent = ConsentStatus.Unspecified;
+#endif
+        try
+        {
+            EndUserConsent.SetConsentState(new ConsentState { AnalyticsIntent = analyticsConsent });
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning($"Bootstrap: analytics consent not set: {ex.GetType().Name}");   // never stops the game
+        }
+        Services.Analytics = UgsAnalytics.IsReady ? new UgsAnalytics() : new DebugAnalytics();
+    }
+
     private void OnApplicationPause(bool pause)
     {
         if (pause) _ = Services.Save?.PushAsync();
@@ -91,7 +132,9 @@ public class Bootstrap : MonoBehaviour
         _nextReconnectTime = Time.realtimeSinceStartup + ReconnectIntervalSeconds;
 
         // Resumes the cached session, so it is the same player who owns the progress on this device.
-        if (!await Services.Auth.StartAsync()) return;   // still offline
+        bool signedIn = await Services.Auth.StartAsync();
+        if (Services.Analytics is DebugAnalytics) StartAnalytics();   // UGS may be initialized now
+        if (!signedIn) return;   // still offline
         await Services.Save.LoadAsync();                  // offline changes are dirty, so the phone wins and they are pushed
         Debug.Log("Bootstrap: back online, progress synced");
     }
