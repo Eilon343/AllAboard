@@ -55,15 +55,18 @@ events. The events are sent by the game's own code, but **no person played them*
 From opening a run to the first upgrade. Each step counts players, not events.
 
 ```
-level_started → encounter_started → encounter_completed (won = true) → coins_earned → upgrade_bought
+level_started → encounter_started → encounter_completed → coins_earned → upgrade_bought
 ```
 
 | Step | Question |
 |---|---|
 | `level_started` → `encounter_started` | Do players find the enemy, or quit while sailing? |
-| `encounter_started` → `encounter_completed` (won) | How many win their fight? The biggest drop here means combat is too hard. |
-| `encounter_completed` (won) → `coins_earned` | Should be ~100%: a gap here is a bug. |
+| `encounter_started` → `encounter_completed` | Do fights end (win or sink), or do players escape or quit mid-fight? |
+| `encounter_completed` → `coins_earned` | The win rate: `coins_earned` is sent only after a win. The biggest drop here means combat is too hard. |
 | `coins_earned` → `upgrade_bought` | Do players spend their coins? This is the step the `coins_per_level` Game Override is meant to move. |
+
+The funnel has no `won = true` filter on `encounter_completed`: `won` is stored as `1`, and a
+`true` filter matched nothing in the Dashboard. `coins_earned` already counts only the winners.
 
 Compare the Game Override groups by `config_assigned.coins_per_level` (20 or 40). `assignment_id` is an ID
 Remote Config generates for the assignment, so it is proof of the assignment, not a group name.

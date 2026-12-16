@@ -9,18 +9,27 @@
 A one-thumb, hybrid-casual sailing game. Players will steer a ship, choose whether to befriend or attack passing vessels, and use rewards to upgrade their ship across short 1–3 minute runs.
 The current build features a playable sailing and encounter loop, Friendly/Aggressive interactions, persistent coin rewards, HP upgrades, reusable UI prefabs, a shared economy configuration and Combat V1. Advanced sailing physics and procedural world generation are planned for future milestones.
 
-## Milestone 7 — Analytics
+## Milestone 7 — Measure it, then test it
 
-Seven custom events go to UGS Analytics (**development** environment) through `IAnalyticsService`. The event plan, with the question each event answers, is in [EVENTS.md](EVENTS.md).
+UGS Analytics in the **development** environment: seven custom events sent from the game, one funnel, and a Game Override on a Remote Config key.
 
-- **Consent:** granted only in the Editor and development builds. A release build sends nothing until the game has a consent screen.
-- **Offline:** if UGS does not initialize, events are only logged and the game plays as usual.
-- **Funnel:** `level_started → encounter_started → encounter_completed (won) → coins_earned → upgrade_bought`
-- **Game Override:** `coins_per_level` 20 vs 40, recorded with `config_assigned`. Reasoning in [DECISIONS.md](DECISIONS.md) (2026-12-16).
+- **Event plan:** [`EVENTS.md`](EVENTS.md) lists every event with its parameters and types, the question it answers, and the funnel.
+- **Consent and wrapper:** Bootstrap sets analytics consent right after UGS initializes: Granted in the Editor and development builds only, so a release build sends nothing until there is a consent screen. Analytics sits behind `IAnalyticsService` (`Services.Analytics`), with `UgsAnalytics` for UGS and `DebugAnalytics` as a log-only fallback when UGS did not start. Screens never call the Analytics SDK directly.
+- **Events recorded:** `level_started`, `encounter_started`, `encounter_completed`, `coins_earned`, `upgrade_bought`, `level_quit` and `config_assigned`. All seven are defined and enabled in Event Manager (`development`) and arrive as valid events.
+- **Game Override:** "Coins per level 20 vs 40" on the Remote Config key `coins_per_level`. Half of all players get 40 instead of the default 20. After a fresh Remote Config fetch, the game sends `config_assigned` with the `assignmentId` and the value the player received.
+- **Decision:** the override's hypothesis, goal number and guard number are in [`DECISIONS.md`](DECISIONS.md) (2026-12-16).
 
-**Event Browser, valid events:** _TODO: add `Assets/Docs/Images/m7-event-browser.png`_
+### Event Browser
 
-**First upgrade funnel:** _TODO: add `Assets/Docs/Images/m7-funnel.png`_
+Custom events from the game under **Valid Events** (`development`):
+
+![Event Browser: valid custom events sent from the game](Assets/Docs/Images/m7-event-browser.png)
+
+### Funnel: First upgrade
+
+`level_started` → `encounter_started` → `encounter_completed` → `coins_earned` → `upgrade_bought`. It asks whether players get from starting a run to their first upgrade, and it is the number the Game Override is meant to move. The screenshot shows our own test data (one player), not real players.
+
+![First upgrade funnel in the Analytics Dashboard](Assets/Docs/Images/m7-funnel.png)
 
 ## Milestone 6 — Online services (UGS)
 

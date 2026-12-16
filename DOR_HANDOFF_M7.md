@@ -56,7 +56,7 @@ player) is assigned again.
 
 ### Funnel
 
-`level_started` → `encounter_started` → `encounter_completed` (won = true) → `coins_earned` →
+`level_started` → `encounter_started` → `encounter_completed` → `coins_earned` →
 `upgrade_bought`
 
 ## 2. What to do, in order
@@ -433,9 +433,9 @@ The Level opens on **Friendly**. Switch to **Aggressive** and sail to the enemy,
 4. Screenshot → `Assets/Docs/Images/m7-event-browser.png`.
 
 ### Funnel
-1. Analytics ▸ Funnels ▸ "First upgrade funnel". Check the five steps and their order, and that step 3 filters `won` = true.
+1. Analytics ▸ Funnels ▸ "First upgrade funnel". Check the five steps and their order. Step 3 has no `won` filter: a `true` filter matched nothing (see `EVENTS.md`).
 2. One player must do all five steps. The first upgrade costs 150: 6 wins at 25 coins, 4 wins at 45.
-3. Data arrives hours later. Each step must be at or below the one before. `encounter_completed` (won) and `coins_earned` should match.
+3. Data arrives hours later. Each step must be at or below the one before. `coins_earned` counts only the winners of `encounter_completed`.
 4. Screenshot → `Assets/Docs/Images/m7-funnel.png`.
 
 ### PR text (`feature/m7-analytics` → `develop`)
