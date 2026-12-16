@@ -1,7 +1,7 @@
 # Handoff for Dor: Milestone 7 analytics (2026-12-16)
 
-Dor, Eilon has no Unity right now (power cut at home), so everything that could be done without
-Unity is done. What is left is the code, and only you can compile and run it. **Due: Thursday
+Dor, the planning, docs and dashboard setup are done. What is left is the code, which you compile
+and run in Unity. **Due: Thursday
 17.12, 23:59.** Branch: `feature/m7-analytics` (from `develop`).
 
 > **Update, 2026-12-16:** Dor now owns the whole milestone. Sections 0–2 are implemented in code, with
