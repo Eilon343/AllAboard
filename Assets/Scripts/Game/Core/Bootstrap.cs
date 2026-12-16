@@ -11,6 +11,9 @@ public class Bootstrap : MonoBehaviour
     public const string EditorStartSceneKey = "AllAboard.PlayFromBootstrap.StartScene";
     // Editor only: set for one Play by the Analytics Lab, which must not touch the developer's save or account.
     public const string EditorTestProfileKey = "AllAboard.AnalyticsLab.TestProfile";
+    // Editor only: set for one Play by Tools > All Aboard > Economy Debug, together with the test profile.
+    public const string EditorEconomyDebugKey = "AllAboard.EconomyDebug.Enabled";
+    static bool _economyDebug;   // this Play hands out test coins, so its events must not reach UGS
     [SerializeField] EconomyConfig economyConfig;
     [SerializeField] CombatConfig combatConfig;
 
@@ -38,6 +41,7 @@ public class Bootstrap : MonoBehaviour
         Services.Config = config;
 
         bool testProfile = false;
+        _economyDebug = false;
 #if UNITY_EDITOR
         testProfile = UnityEditor.SessionState.GetBool(EditorTestProfileKey, false);
         if (testProfile)
@@ -45,6 +49,9 @@ public class Bootstrap : MonoBehaviour
             UnityEditor.SessionState.EraseBool(EditorTestProfileKey);      // this Play only
             UnityEditor.SessionState.EraseString(EditorStartSceneKey);     // automated runs start at Home
         }
+        _economyDebug = testProfile && UnityEditor.SessionState.GetBool(EditorEconomyDebugKey, false);
+        UnityEditor.SessionState.EraseBool(EditorEconomyDebugKey);
+        if (_economyDebug) StartAnalytics();   // withhold consent before UGS initializes
 #endif
         Services.Auth = new UgsAuthService(testProfile);
         await Services.Auth.StartAsync();
@@ -73,6 +80,13 @@ public class Bootstrap : MonoBehaviour
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         gameObject.AddComponent<ShipHealthDebug>();
 #endif
+#if UNITY_EDITOR
+        if (_economyDebug)
+        {
+            gameObject.AddComponent<CoinDebug>();
+            Debug.Log("[EconomyDebug] Test profile: F12 adds coins, analytics is log only");
+        }
+#endif
 
         Debug.Log("Bootstrap: services ready");
 
@@ -97,7 +111,7 @@ public class Bootstrap : MonoBehaviour
         // Granted only in the Editor and development builds. A release build collects nothing
         // until a real consent screen asks the player (privacy lesson).
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-        const ConsentStatus analyticsConsent = ConsentStatus.Granted;
+        ConsentStatus analyticsConsent = _economyDebug ? ConsentStatus.Unspecified : ConsentStatus.Granted;
 #else
         const ConsentStatus analyticsConsent = ConsentStatus.Unspecified;
 #endif
@@ -109,7 +123,7 @@ public class Bootstrap : MonoBehaviour
         {
             Debug.LogWarning($"Bootstrap: analytics consent not set: {ex.GetType().Name}");   // never stops the game
         }
-        Services.Analytics = UgsAnalytics.IsReady ? new UgsAnalytics() : new DebugAnalytics();
+        Services.Analytics = !_economyDebug && UgsAnalytics.IsReady ? new UgsAnalytics() : new DebugAnalytics();
     }
 
     private void OnApplicationPause(bool pause)

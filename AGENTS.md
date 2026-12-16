@@ -74,6 +74,9 @@ encounter types and full audio are planned, not built.
   automatically and compares the events sent with what the game state says. Not in builds. It runs on the
   `automated-test` profile (`UgsAuthService.TestProfile`): its own player, Cloud Save, local save prefix and
   analytics `userID`. Rules: it never sends an event itself and never writes to the developer's save.
+- **Economy Debug** (`Assets/Editor/EconomyDebug.cs`, Tools ▸ All Aboard ▸ Economy Debug): one Play on the
+  `automated-test` profile where F12 adds 1000 coins (`CoinDebug`, Editor only). Analytics is log only for
+  that Play, so neither the coins nor what they buy reach UGS. Debug keys: F6–F8 HP, F12 coins.
 - **Screen fit:** each screen has `SafeAreaFitter` on its main panel only, never on the Canvas.
   Buttons are at least 140×140.
 - Diagram: `Assets/Docs/Images/architecture.png`, shown in the README.

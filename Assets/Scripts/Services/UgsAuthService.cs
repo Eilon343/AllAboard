@@ -15,6 +15,7 @@ public class UgsAuthService : IAuthService
     public const string TestProfile = "automated-test";
     readonly bool _testProfile;
     public UgsAuthService(bool testProfile = false) => _testProfile = testProfile;
+    public bool IsTestProfile => _testProfile;
 
     public string PlayerId { get; private set; }
 
@@ -95,6 +96,9 @@ public class UgsAuthService : IAuthService
         string username,
         string password)
     {
+        // A real account here would receive test progress.
+        if (_testProfile) throw new InvalidOperationException("Accounts are not available on the test profile.");
+
         var auth = AuthenticationService.Instance;
 
         if (!auth.IsSignedIn)
@@ -125,6 +129,9 @@ public class UgsAuthService : IAuthService
     /// </summary>
     public async Task SignInAsync(string username, string password)
     {
+        // A real account here would receive test progress.
+        if (_testProfile) throw new InvalidOperationException("Accounts are not available on the test profile.");
+
         var auth = AuthenticationService.Instance;
         auth.SignOut();   // the empty guest; credentials kept, so a failure can return to it
         try
