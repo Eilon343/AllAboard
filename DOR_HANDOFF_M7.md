@@ -53,7 +53,7 @@ player) is assigned again.
 
 ### Funnel
 
-`level_started` → `encounter_started` → `encounter_completed` (won = true) → `coins_earned` →
+`level_started` → `encounter_started` → `encounter_completed` → `coins_earned` →
 `upgrade_bought`
 
 ## 2. What to do, in order
