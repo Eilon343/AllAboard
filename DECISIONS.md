@@ -35,7 +35,7 @@ A few decisions we made while putting together the first version of **All Aboard
 
 **Hypothesis:** if `coins_per_level` goes from 20 to 40, more players reach their first upgrade, because it comes after 4 wins instead of 6.
 
-**Number to watch (goal):** the share of players who reach `upgrade_bought` after `level_started`, split by `config_assigned.assignment_id` (the last step of the funnel in `EVENTS.md`).
+**Number to watch (goal):** the share of players who reach `upgrade_bought` after `level_started`, split by `config_assigned.coins_per_level` (20 or 40; the last step of the funnel in `EVENTS.md`).
 
 **Guard number (must not drop):** `level_started` per player. Faster upgrades must not mean players run out of reasons to play: if the 40 group starts fewer runs than the 20 group, the extra coins are hurting the loop.
 
@@ -43,9 +43,9 @@ A few decisions we made while putting together the first version of **All Aboard
 
 **Decision rule:** decide only after the data is in, not on the first day one group looks ahead. With our handful of test devices the numbers will not be significant; the goal here is the flow. If 40 wins on the goal and the guard holds, make 40 the Remote Config default and end the override.
 
-**Correction:** compare the groups by `config_assigned.coins_per_level` (20 or 40). The SDK describes `assignmentId` as a unique ID generated for the assignment, so it does not name a group.
+**Correction:** compare the groups by `config_assigned.coins_per_level` (20 or 40). The SDK describes `assignmentId` as a unique ID generated for the assignment, so it does not name a group. Event Browser confirms it: the same device sent three different `assignment_id` values in a few minutes, all with `coins_per_level` 40.
 
-**Status:** override created and enabled in the dashboard; `config_assigned` is in code. Pending: two devices showing 20 and 40, and the event in Event Browser.
+**Status (2026-12-16):** override enabled in the dashboard. `config_assigned` arrives as a valid event in Event Browser with an `assignment_id` and `coins_per_level` 40, and a win paid 45 coins (40 + 5 plunder), so the override value reaches the game. Every run so far landed in the 40 group; a device in the 20 group (for example after a reinstall) is still to be seen.
 
 **Who:** Eilon and Dor. **AI assistance:** Claude proposed the values and the guard number and set up the override in the dashboard with Eilon.
 
