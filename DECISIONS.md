@@ -3,6 +3,28 @@
 
 A few decisions we made while putting together the first version of **All Aboard!**. We're keeping this log short and adding to it as we actually make choices.
 
+## 2026-12-16 - Game Override: coins per level 20 vs 40
+
+**Key:** `coins_per_level` (Remote Config, `development`). The game already reads it in `UgsConfigService`; it is the stage reward for winning an encounter.
+
+**Values and who gets them:** Game Override "Coins per level 20 vs 40". Targeting JEXL `true` (all players), rollout 50%, so half the players get **40** and the other half keep the Remote Config default **20** (also the `EconomyConfig.asset` default). Started 2026-12-16 19:06 UTC, no end date, priority Medium. Plain override, not an A/B test with significance tracking: a class game will never have enough players for it.
+
+**Why:** the first upgrade costs 150 (`upgrade_base_cost`). With 20 coins per level plus 5 plunder, a win is worth 25, so the first upgrade comes after 6 wins. With 40 it is worth 45, so after 4 wins. Upgrades are the meta loop that should bring players back; if the first one comes too late, players may stop before they ever see it.
+
+**Hypothesis:** if `coins_per_level` goes from 20 to 40, more players reach their first upgrade, because it comes after 4 wins instead of 6.
+
+**Number to watch (goal):** the share of players who reach `upgrade_bought` after `level_started`, split by `config_assigned.assignment_id` (the last step of the funnel in `EVENTS.md`).
+
+**Guard number (must not drop):** `level_started` per player. Faster upgrades must not mean players run out of reasons to play: if the 40 group starts fewer runs than the 20 group, the extra coins are hurting the loop.
+
+**How the group is recorded:** after a fresh Remote Config fetch, Bootstrap sends `config_assigned` with `assignment_id` (`RuntimeConfig.assignmentId`) and the `coins_per_level` the player received. It is not sent when the game falls back to local defaults (offline or timeout), so those sessions are not counted in either group. Per the Unity docs, a player keeps the same rollout result across sessions while the override is enabled; a new anonymous player (reinstall) is assigned again.
+
+**Decision rule:** decide only after the data is in, not on the first day one group looks ahead. With our handful of test devices the numbers will not be significant; the goal here is the flow. If 40 wins on the goal and the guard holds, make 40 the Remote Config default and end the override.
+
+**Status:** override created and enabled in the dashboard. Pending: the `config_assigned` event in code, then two devices showing 20 and 40 and the event in Event Browser.
+
+**Who:** Eilon and Dor. **AI assistance:** Claude proposed the values and the guard number and set up the override in the dashboard with Eilon.
+
 ## 2026-12-09 - Android Auto Backup off
 
 **Problem (seen on device):** after uninstalling and reinstalling, the game started as an old guest with 47 coins and HP level 4 instead of an empty guest. Android Auto Backup (on by default) had restored old PlayerPrefs, including an old UGS session. Sign-in is only offered to an empty guest, so the reinstalled game showed only Create Account and the reinstall recovery flow could not start.
