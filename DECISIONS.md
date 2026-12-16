@@ -3,6 +3,28 @@
 
 A few decisions we made while putting together the first version of **All Aboard!**. We're keeping this log short and adding to it as we actually make choices.
 
+## 2026-12-16 - Analytics Lab: automated runs on their own profile
+
+**Problem:** checking seven events by hand after every change is slow, and repeated test runs would change our own coins, Cloud Save and analytics history.
+
+**Decision:** an Editor window plays the real scenes through the real buttons and wheel, then compares each event with the save, the config and the fight result. It never sends an event itself.
+
+**Isolation:** for one Play, Bootstrap signs in under the Authentication profile `automated-test`. That gives a separate player and Cloud Save, a prefix on the local save keys, and `automated-test` as the analytics `userID`. The batch stops if any of these is not in place or if our own save changes.
+
+**Limits:** Defeat sinks the player with `ShipCombatant.TakeHit` (what a cannonball calls) instead of waiting to lose. The SDK does not report upload results, so Event Browser is still the proof that events arrived.
+
+**Who:** Dor. **AI assistance:** Claude wrote the tool; testing is Dor's.
+
+## 2026-12-16 - Analytics behind an interface, consent only in development
+
+**Decision:** screens send events through `IAnalyticsService`. `UgsAnalytics` sends to UGS; `DebugAnalytics` only logs, and is used when UGS did not initialize. If UGS comes up later in the session, Bootstrap switches to `UgsAnalytics`.
+
+**Consent:** Bootstrap grants `AnalyticsIntent` only in the Editor and development builds. A release build leaves it unspecified, so it collects nothing until a real consent screen exists. Phone tests for Event Browser therefore need a **Development Build**.
+
+**Friendly is not instrumented:** it is being removed. A Friendly win sends no `coins_earned`, and going Home after a Friendly result is not a `level_quit`.
+
+**Who:** Eilon (event plan) and Dor (implementation). **AI assistance:** Claude wrote the event plan draft and the code; testing is Dor's.
+
 ## 2026-12-16 - Game Override: coins per level 20 vs 40
 
 **Key:** `coins_per_level` (Remote Config, `development`). The game already reads it in `UgsConfigService`; it is the stage reward for winning an encounter.
@@ -21,7 +43,9 @@ A few decisions we made while putting together the first version of **All Aboard
 
 **Decision rule:** decide only after the data is in, not on the first day one group looks ahead. With our handful of test devices the numbers will not be significant; the goal here is the flow. If 40 wins on the goal and the guard holds, make 40 the Remote Config default and end the override.
 
-**Status:** override created and enabled in the dashboard. Pending: the `config_assigned` event in code, then two devices showing 20 and 40 and the event in Event Browser.
+**Correction:** compare the groups by `config_assigned.coins_per_level` (20 or 40). The SDK describes `assignmentId` as a unique ID generated for the assignment, so it does not name a group.
+
+**Status:** override created and enabled in the dashboard; `config_assigned` is in code. Pending: two devices showing 20 and 40, and the event in Event Browser.
 
 **Who:** Eilon and Dor. **AI assistance:** Claude proposed the values and the guard number and set up the override in the dashboard with Eilon.
 

@@ -106,6 +106,29 @@ public class CloudSaveServiceTests
     }
 
     [Test]
+    public void LocalPrefix_KeepsTheTestSaveApartFromThePlayersSave()
+    {
+        const string prefix = "test.isolated.";
+        _save.SetInt(CoinsKey, 87);
+        PlayerPrefs.SetInt(DirtyKey, 0);
+        try
+        {
+            var isolated = new CloudSaveService(new SignedOutAuth(), new[] { CoinsKey }, prefix);
+            Assert.AreEqual(0, isolated.GetInt(CoinsKey));
+            isolated.SetInt(CoinsKey, 5);
+            Assert.AreEqual(5, isolated.GetInt(CoinsKey));
+            Assert.IsTrue(isolated.IsDirty);
+            Assert.AreEqual(87, _save.GetInt(CoinsKey));
+            Assert.IsFalse(_save.IsDirty);
+        }
+        finally
+        {
+            PlayerPrefs.DeleteKey(prefix + CoinsKey);
+            PlayerPrefs.DeleteKey(prefix + DirtyKey);
+        }
+    }
+
+    [Test]
     public void PlayerPrefsSaveService_LoadAsync_ReturnsTrue()
     {
         Assert.IsTrue(Done(new PlayerPrefsSaveService().LoadAsync()));

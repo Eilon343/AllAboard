@@ -26,6 +26,7 @@ public class UgsConfigService : IConfigService
     public EconomyConfig Economy { get; private set; }
     public CombatConfig Combat { get; }
     public string Source { get; private set; } = LocalSource;
+    public string AssignmentId { get; private set; }   // Remote Config assignment; null unless Source is Remote
 
     readonly EconomyConfig _defaults;
 
@@ -96,6 +97,7 @@ public class UgsConfigService : IConfigService
 
         Economy = runtime;
         Source = RemoteSource;
+        AssignmentId = config.assignmentId;
         Debug.Log($"Config: Remote ({CoinsPerLevelKey}={runtime.coinsPerLevel}, " +
                   $"{UpgradeBaseCostKey}={runtime.upgradeBaseCost}, {PlunderRewardKey}={runtime.plunderReward})");
     }

@@ -9,6 +9,19 @@
 A one-thumb, hybrid-casual sailing game. Players will steer a ship, choose whether to befriend or attack passing vessels, and use rewards to upgrade their ship across short 1–3 minute runs.
 The current build features a playable sailing and encounter loop, Friendly/Aggressive interactions, persistent coin rewards, HP upgrades, reusable UI prefabs, a shared economy configuration and Combat V1. Advanced sailing physics and procedural world generation are planned for future milestones.
 
+## Milestone 7 — Analytics
+
+Seven custom events go to UGS Analytics (**development** environment) through `IAnalyticsService`. The event plan, with the question each event answers, is in [EVENTS.md](EVENTS.md).
+
+- **Consent:** granted only in the Editor and development builds. A release build sends nothing until the game has a consent screen.
+- **Offline:** if UGS does not initialize, events are only logged and the game plays as usual.
+- **Funnel:** `level_started → encounter_started → encounter_completed (won) → coins_earned → upgrade_bought`
+- **Game Override:** `coins_per_level` 20 vs 40, recorded with `config_assigned`. Reasoning in [DECISIONS.md](DECISIONS.md) (2026-12-16).
+
+**Event Browser, valid events:** _TODO: add `Assets/Docs/Images/m7-event-browser.png`_
+
+**First upgrade funnel:** _TODO: add `Assets/Docs/Images/m7-funnel.png`_
+
 ## Milestone 6 — Online services (UGS)
 
 Unity Gaming Services, **development** environment: anonymous sign-in, username/password accounts, Cloud Save and Remote Config. The game stays playable offline on the local save and the local config.

@@ -4,6 +4,9 @@ Dor, Eilon has no Unity right now (power cut at home), so everything that could 
 Unity is done. What is left is the code, and only you can compile and run it. **Due: Thursday
 17.12, 23:59.** Branch: `feature/m7-analytics` (from `develop`).
 
+> **Update, 2026-12-16:** Dor now owns the whole milestone. Sections 0–2 are implemented in code, with
+> fixes, so the repository is the reference and not the snippets below. Continue from **section 5**.
+
 Read `EVENTS.md` and the top entry of `DECISIONS.md` first. This page says what is done, then
 exactly what to write, file by file.
 
@@ -396,3 +399,67 @@ The `?.` keeps the scenes working if you press Play in Level without Bootstrap.
   tested on devices.
 - PR `feature/m7-analytics` → `develop` (ends with "What the AI did / what I checked"), merge, then
   cut **`milestone-7`** from `develop` and push it before Thursday 23:59.
+
+
+## 5. Test run, PR and submission (replaces sections 3 and 4)
+
+### Where the code differs from section 2
+- Game cannot reference `Unity.Services.Core`, so the "is UGS ready" check is `UgsAnalytics.IsReady`.
+- Consent is granted only in the Editor and development builds.
+- After an offline start, analytics switches to UGS when the reconnect succeeds.
+- `level_quit` is also skipped after a Friendly result; a second tap on Play or Home sends nothing.
+- `encounter_completed` needs a started fight (the F6 debug key can sink the player before one).
+
+### Test cases
+The Level opens on **Friendly**. Switch to **Aggressive** and sail to the enemy, or no encounter events are sent.
+
+| # | Do | Expect in the Console, once each |
+|---|---|---|
+| 1 | Start online | `Config: Remote (coins_per_level=20 or 40 …)`, `Analytics: config_assigned` |
+| 2 | Play, win a fight, Home | `level_started`, `encounter_started`, `encounter_completed`, `coins_earned`; no `level_quit`. Coins go up by 25 or 45 |
+| 3 | Play, lose a fight (F6 during the fight costs 10 HP), Home | `encounter_completed`; no `coins_earned`, no `level_quit` |
+| 4 | Play, Back before any fight | `level_quit` (`had_encounter` false) |
+| 5 | Play, start a fight, Back | `encounter_started`, `level_quit` (`had_encounter` true) |
+| 6 | Escape, then fight again | Still one `encounter_started` |
+| 7 | Buy an upgrade | `upgrade_bought`; `price` is the price shown before the tap, `coins_left` matches the HUD |
+| 8 | Tap the upgrade without enough coins | No event |
+| 9 | Start with the network off, play a run | Home and Level work, no errors, no `config_assigned`. Events show as `Analytics: …` (stored by the SDK) or `Analytics (local): …` (UGS did not initialize) |
+| 10 | Friendly run to the result, Home | Only `level_started` |
+
+### Event Browser
+1. Dashboard ▸ Analytics ▸ Event Browser, environment **development**. Wait about a minute, Refresh.
+2. All seven names are under **Valid**. If one is missing, look in **Invalid** and compare names and types with section 1.
+3. Open the JSON of each and compare with the test run: `amount` 25 or 45, `price`, `won`, `coins_per_level`.
+4. Screenshot → `Assets/Docs/Images/m7-event-browser.png`.
+
+### Funnel
+1. Analytics ▸ Funnels ▸ "First upgrade funnel". Check the five steps and their order, and that step 3 filters `won` = true.
+2. One player must do all five steps. The first upgrade costs 150: 6 wins at 25 coins, 4 wins at 45.
+3. Data arrives hours later. Each step must be at or below the one before. `encounter_completed` (won) and `coins_earned` should match.
+4. Screenshot → `Assets/Docs/Images/m7-funnel.png`.
+
+### PR text (`feature/m7-analytics` → `develop`)
+
+> **Milestone 7: analytics**
+>
+> - Seven custom events through `IAnalyticsService` (`UgsAnalytics`, `DebugAnalytics`); plan in `EVENTS.md`.
+> - Consent in Bootstrap, granted only in the Editor and development builds.
+> - `config_assigned` records the `coins_per_level` Game Override.
+> - New package `com.unity.services.analytics` 6.3.0, and `Services.asmdef` references `Unity.Services.Analytics`.
+>
+> **How to test:** section 5 of `DOR_HANDOFF_M7.md`.
+>
+> **What the AI did:** audited the handoff, wrote the code and the docs.
+> **What I checked:** _Dor: list only what you really ran_
+>
+> 🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+### Submission checklist
+- [ ] Unity compiles with no Console errors; edit-mode tests pass
+- [ ] Test cases 1–10
+- [ ] Development Build on a phone: events arrive in Event Browser
+- [ ] One player with 20 and one with 40 coins per level; DECISIONS.md **Status** updated
+- [ ] Both screenshots in the README, TODO lines removed
+- [ ] Commit the new `.meta` files and `packages-lock.json`; leave out the Android backup folder and unrelated changes
+- [ ] PR merged into `develop`
+- [ ] `milestone-7` cut from `develop` and pushed before 17.12, 23:59
