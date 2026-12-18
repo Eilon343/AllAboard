@@ -12,39 +12,28 @@ public sealed class HitFlash : MonoBehaviour
 
     private ShipCombatant _ship;
     private SpriteRenderer _spriteRenderer;
-    private int _lastHp;
     private Color _baseColor;
     private WaitForSeconds _wait;
     private Coroutine _flash;
 
     private void Awake()
     {
-        _ship = GetComponent<ShipCombatant>();
         _spriteRenderer = GetComponent<SpriteRenderer>();
-    }
-
-    // Start, not Awake: ShipCombatant creates its Health in its own Awake.
-    private void Start()
-    {
         _baseColor = _spriteRenderer.color;
-        _lastHp = _ship.Health.CurrentHp;
         _wait = new WaitForSeconds(flashSeconds);
-        _ship.Health.Changed += OnHealthChanged;
+        _ship = GetComponent<ShipCombatant>();
+        _ship.Damaged += OnDamaged;
     }
 
-    private void OnHealthChanged()
+    private void OnDamaged(int amount)
     {
         // A sinking ship is faded by SinkEffect; don't fight it.
         if (_ship.IsSunk) return;
 
-        if (_ship.Health.CurrentHp < _lastHp)
-        {
-            if (_flash != null) StopCoroutine(_flash);
-            _flash = StartCoroutine(Flash());
-        }
-
-        _lastHp = _ship.Health.CurrentHp;
+        if (_flash != null) StopCoroutine(_flash);
+        _flash = StartCoroutine(Flash());
     }
+
 
     private IEnumerator Flash()
     {
@@ -52,12 +41,5 @@ public sealed class HitFlash : MonoBehaviour
         yield return _wait;
         _spriteRenderer.color = _baseColor;
         _flash = null;
-    }
-
-    private void OnDestroy()
-    {
-        // The player's ShipHealth lives across scenes, so always unsubscribe.
-        if (_ship != null && _ship.Health != null)
-            _ship.Health.Changed -= OnHealthChanged;
     }
 }

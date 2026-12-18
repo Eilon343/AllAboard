@@ -29,11 +29,22 @@ public sealed class ShipCameraFollow : MonoBehaviour
     [Tooltip("Extra world units around both ships while framing a fight.")]
     [SerializeField, Min(0f)] private float _combatPadding = 2f;
 
+    [Header("Screen Layout")]
+    [Tooltip("Share of the screen height covered at the bottom")]
+    [SerializeField, Range(0f, 0.5f)] private float _bottomCovered = 0.28f;
+    [Tooltip("Share of the height covered at the top")]
+    [SerializeField, Range(0f, 0.3f)] private float _topCovered = 0.08f;
+
     [Tooltip("How long the zoom takes to catch up.")]
     [SerializeField, Min(0.01f)] private float _zoomSmoothTime = 0.5f;
 
     [Tooltip("Never zoom out further than this, even while escaping.")]
     [SerializeField, Min(0.1f)] private float _maxCombatSize = 12f;
+
+    private Vector3 _followPosition;   // where the smooth follow is, without the shake
+    private float _shakeStrength;
+    private float _shakeSeconds;
+    private float _shakeTimer;
 
     /// <summary>A second thing to keep on screen, such as the enemy in a fight. Null = normal follow.</summary>
     public Transform Focus { get; set; }
@@ -53,6 +64,18 @@ public sealed class ShipCameraFollow : MonoBehaviour
         _cameraZ = transform.position.z;
         _camera = GetComponent<Camera>();
         _baseSize = _camera.orthographicSize;
+        _followPosition = transform.position;
+    }
+
+
+    /// <summary>Shakes the view for a moment. A stronger shake replaces a weaker one.</summary>
+    public void Shake(float strength, float seconds)
+    {
+        if (_shakeTimer > 0f && strength < _shakeStrength) return;
+
+        _shakeStrength = strength;
+        _shakeSeconds = seconds;
+        _shakeTimer = seconds;
     }
 
     /// <summary>
@@ -64,40 +87,52 @@ public sealed class ShipCameraFollow : MonoBehaviour
     {
         if (_target == null) return;
 
-        Vector3 desired;
+        //the free area: the part of the screen between HUD and the wheel
+        float freeShare = 1f - _bottomCovered - _topCovered;
+        float freeCenter = (_bottomCovered + 1f - _topCovered) / 2f; //0.5 middle of the screen
+
+        Vector2 aim;
         float targetSize;
 
         if (Focus != null)
         {
-            // Fight: aim between both ships and zoom out until both fit.
+            //fight, aim between both ships and zoom out until both fit in the free area
             Vector2 a = _target.position;
             Vector2 b = Focus.position;
-            Vector2 mid = (a + b) / 2f;
-            desired = new Vector3(mid.x, mid.y, _cameraZ);
+            aim = (a + b) / 2f;
 
             float dx = Mathf.Abs(a.x - b.x);
-            float dy = Mathf.Abs(a.y - b.y);
-            float needed = Mathf.Max(dy / 2f, dx / 2f / _camera.aspect) + _combatPadding;
-            targetSize = Mathf.Clamp(needed, _baseSize, _maxCombatSize);
+            float dy = Mathf.Abs (a.y - b.y);
+            float neededForHeight = (dy / 2f + _combatPadding) / freeShare;
+            float neededForWidth = (dx / 2f + _combatPadding) / _camera.aspect;
+            targetSize = Mathf.Clamp(Mathf.Max(neededForHeight, neededForWidth), _baseSize, _maxCombatSize);
         }
         else
         {
-            // Normal sailing: follow with look-ahead, at the base size.
-            Vector2 lookAhead = _targetBody != null
-                ? Vector2.ClampMagnitude(_targetBody.linearVelocity * _lookAheadSeconds, _maxLookAhead)
-                : Vector2.zero;
-
-            desired = new Vector3(
-                _target.position.x + lookAhead.x,
-                _target.position.y + lookAhead.y,
-                _cameraZ);
+            //normal sail, follow with look ahead
+            Vector2 lookAhead = _targetBody != null ?
+                Vector2.ClampMagnitude(_targetBody.linearVelocity * _lookAheadSeconds, _maxLookAhead) : Vector2.zero;
+            aim = (Vector2)_target.position + lookAhead;
             targetSize = _baseSize;
         }
 
-        // Both cases: smooth the position and the zoom.
-        transform.position = Vector3.SmoothDamp(
-            transform.position, desired, ref _cameraVelocity, _smoothTime);
-        _camera.orthographicSize = Mathf.SmoothDamp(
-            _camera.orthographicSize, targetSize, ref _zoomVelocity, _zoomSmoothTime);
+        //put the aim point in the middle of the free area, not middle of screen
+        //the camers sits a little below it
+        float offsetY = (freeCenter - 0.5f) * 2f * _camera.orthographicSize;
+        Vector3 desired = new Vector3(aim.x, aim.y - offsetY, _cameraZ);
+
+        //both cases, smooth the position and the zoom
+        _followPosition = Vector3.SmoothDamp(_followPosition, desired, ref _cameraVelocity, _smoothTime);
+
+        //the shake is added on top and never fed back into the follow
+        Vector3 shake = Vector3.zero;
+        if (_shakeTimer > 0f)
+        {
+            _shakeTimer -= Time.deltaTime;
+            float fade = Mathf.Clamp01(_shakeTimer / _shakeSeconds);   // strong at first, then calms down
+            shake = (Vector3)(Random.insideUnitCircle * (_shakeStrength * fade));
+        }
+        transform.position = _followPosition + shake;
+        _camera.orthographicSize = Mathf.SmoothDamp(_camera.orthographicSize, targetSize, ref _zoomVelocity, _zoomSmoothTime);
     }
 }

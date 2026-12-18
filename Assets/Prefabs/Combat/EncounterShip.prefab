@@ -135,6 +135,8 @@ GameObject:
   - component: {fileID: 3104422490804212574}
   - component: {fileID: 7551077069252994975}
   - component: {fileID: 3271448555362665619}
+  - component: {fileID: 6538042178040891941}
+  - component: {fileID: -777611105395232410}
   m_Layer: 0
   m_Name: EncounterShip
   m_TagString: Untagged
@@ -209,8 +211,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -793972600327117112, guid: 8223283681a149248b68013ef318caf2, type: 3}
-  m_Color: {r: 0.9811321, g: 0.06016379, b: 0.06016379, a: 1}
+  m_Sprite: {fileID: 4585791086416925672, guid: 11fecde4af1a5ce419f963dcd72ea403, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -273,7 +275,7 @@ MonoBehaviour:
   _combat: {fileID: 0}
   _encounterPanel: {fileID: 0}
   _resultUI: {fileID: 0}
-  _modeToggle: {fileID: 0}
+  _friendly: 0
   _coinCounter: {fileID: 0}
 --- !u!50 &1229740685808442651
 Rigidbody2D:
@@ -364,7 +366,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5e656a2e8a05d544d821088bab6bf6c2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Game::HitFlash
-  flashColor: {r: 1, g: 1, b: 1, a: 1}
+  flashColor: {r: 1, g: 0, b: 0, a: 1}
   flashSeconds: 0.1
 --- !u!114 &7551077069252994975
 MonoBehaviour:
@@ -417,6 +419,33 @@ CapsuleCollider2D:
   m_Offset: {x: 0, y: 0}
   m_Size: {x: 5, y: 10.5}
   m_Direction: 0
+--- !u!114 &6538042178040891941
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1581032834369995158}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 096009993de46e4488e05f223cc42afd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::CompassTarget
+--- !u!114 &-777611105395232410
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1581032834369995158}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 121ef267c35dfdc43bb66791af74a0d4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::DamageNumbers
+  pool: {fileID: 0}
+  color: {r: 1, g: 0.9019608, b: 0.5019608, a: 1}
+  heightAbove: 0.5
 --- !u!1 &1656370892281356374
 GameObject:
   m_ObjectHideFlags: 0
@@ -557,10 +586,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 3734459551405473376}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 43}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6360523192893828456
 CanvasRenderer:
@@ -583,15 +612,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 0.6}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
-  m_Type: 1
+  m_Sprite: {fileID: 21300000, guid: 7f6cd0706baf2394bb134130948c801f, type: 3}
+  m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -632,10 +661,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 3734459551405473376}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_SizeDelta: {x: 83, y: 12}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8364407219472152428
 CanvasRenderer:
@@ -665,7 +694,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
+  m_Sprite: {fileID: 21300000, guid: 121561b6a3541c5459cec21a307988fb, type: 3}
   m_Type: 3
   m_PreserveAspect: 0
   m_FillCenter: 1

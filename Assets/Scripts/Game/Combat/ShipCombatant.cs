@@ -10,10 +10,14 @@ public class ShipCombatant : MonoBehaviour
     public Rigidbody2D Body { get; private set; }
     public bool IsSunk { get; private set; }
     public event Action<ShipCombatant> Sunk;
+    public event Action<int> Damaged;
     public void TakeHit(int damage)
     {
         if (IsSunk) return;   // already sunk, nothing to do
+        int before = Health.CurrentHp;
         Health.HitHP(damage);
+        int taken = before - Health.CurrentHp;   // less than damage if the hit sank the ship
+        if (taken > 0) Damaged?.Invoke(taken);
     }
 
     private void Awake()

@@ -1,11 +1,10 @@
 using UnityEngine;
-using UnityEngine.UI;
 
 /// <summary>
 /// Handles the Friendly encounter, once per level.
 /// The player sails into the trigger on Friendly, sees a random result,
 /// and receives a saved coin reward exactly once.
-/// Aggressive fights are run by CombatEncounter.
+/// Off by default: every encounter is a fight, run by CombatEncounter.
 /// </summary>
 [RequireComponent(typeof(CircleCollider2D))]
 public sealed class EncounterShip : MonoBehaviour
@@ -27,8 +26,9 @@ public sealed class EncounterShip : MonoBehaviour
     [Tooltip("Result popup (PNL_Result), shared with CombatEncounter.")] [SerializeField]
     private EncounterResultUI _resultUI;
 
-    [Tooltip("Checked = Friendly, unchecked = Aggressive.")] [SerializeField]
-    private Toggle _modeToggle;
+    [Tooltip("On = the Friendly popup. Off (the default) = every encounter is a fight, run by CombatEncounter.")]
+    [SerializeField]
+    private bool _friendly;
 
     private bool _canInteract;
     private bool _resolved;
@@ -42,7 +42,6 @@ public sealed class EncounterShip : MonoBehaviour
     private void Start()
     {
         if (_encounterPanel != null) _encounterPanel.SetActive(false);
-        if (_modeToggle != null) _modeToggle.interactable = true;
     }
 
     /// <summary>Offer an interaction when the player enters this world's trigger.</summary>
@@ -52,17 +51,8 @@ public sealed class EncounterShip : MonoBehaviour
             other.attachedRigidbody != _playerBody)
             return;
 
-        if (_modeToggle == null)
-        {
-            Debug.LogError("EncounterShip: Missing mode toggle.", this);
-            return;
-        }
-
-        // Aggressive fights are run by CombatEncounter, not by this popup.
-        if (!_modeToggle.isOn || _combat.CurrentState != CombatEncounter.State.Idle) return;
-
-        // Lock the Friendly choice while the popup is open.
-        _modeToggle.interactable = false;
+        // Fights are run by CombatEncounter, not by this popup.
+        if (!_friendly || _combat.CurrentState != CombatEncounter.State.Idle) return;
 
         _canInteract = true;
 
