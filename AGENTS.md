@@ -4,12 +4,14 @@ AI tools read this file before working on the repo. Keep it short, true and up t
 
 ## The game
 All Aboard! is a hybrid-casual ship game for Android: portrait, one thumb, 1–3 minute runs.
-The player will steer a ship, meet passing vessels and choose quickly between Friendly
-(befriend) and Aggressive (plunder), then spend rewards on ship upgrades between runs.
+The player steers a ship, meets passing vessels and fights them, then spends rewards on ship
+upgrades between runs.
 Built so far: Home and Level screens, a small services architecture, wheel steering, an endless
-ocean, Friendly encounters, HP upgrades, and Combat V1 (broadside auto-fire against one enemy ship
-per level; sink it, or escape by staying out of range). Sailing physics, modular ship parts, more
-encounter types and full audio are planned, not built.
+ocean, HP upgrades, and Combat V2 (broadside auto-fire against one enemy ship per level that aims,
+warns before each volley and manoeuvres; sink it, or escape by staying out of range), with a HUD
+compass and hit feedback. Every encounter is a fight: the Friendly/Aggressive toggle is removed and
+the Friendly popup is kept off. Sailing physics, modular ship parts, more encounter types, haptics
+and audio are planned, not built.
 
 ## Tech
 - Unity 6000.6.7f1, C#, URP 2D
@@ -53,12 +55,18 @@ encounter types and full audio are planned, not built.
     event in `EVENTS.md`. Nobody else calls the Analytics SDK. Names and types must match Event Manager.
   - `ShipHealth` (`Services.PlayerHealth`): the player's HP, kept across scenes.
   - `Services`: the static class where every script finds them.
-- **Combat V1** (`Assets/Scripts/Game/Combat`): `CombatEncounter` in Level runs the fight
-  (Idle → Fighting → OutOfRange → Over). `ShipCombatant` sits on both ships, a `Broadside` per side
-  auto-fires when the target is beside it and in range, `CannonBall`s are pooled, and `EnemyPilot`
-  steers the enemy (`Assets/Prefabs/Combat/EncounterShip.prefab`). `EncounterShip` handles only the
-  Friendly choice; Aggressive mode is the fight. `EncounterResultUI` shows every result.
-  `ShipCameraFollow.Focus` zooms out to keep both ships on screen. Design: `COMBAT_DESIGN.md`.
+- **Combat V2** (`Assets/Scripts/Game/Combat`): `CombatEncounter` in Level runs the fight
+  (Idle → Fighting → OutOfRange → Over) and starts it when the player comes in range.
+  `ShipCombatant` sits on both ships, a `Broadside` per side auto-fires when the target is beside it
+  and in range, `CannonBall`s are pooled, and `EnemyPilot` steers the enemy through Orbit / Cross /
+  Pull back manoeuvres (`Assets/Prefabs/Combat/EncounterShip.prefab`). Enemy broadsides lock their
+  aim and blink (`BroadsideWarning`) before firing. `ShipCombatant.Damaged` reports each hit;
+  `HitFlash`, `DamageNumbers` (pooled by `DamageNumberPool`) and `ShakeOnHit` listen to it.
+  `EncounterShip` keeps the Friendly popup behind `_friendly` (off). `EncounterResultUI` shows
+  every result. `ShipCameraFollow` frames the free area between the HUD and the wheel: `Focus`
+  zooms out to keep both ships on screen in a fight, and is cleared while escaping; `Shake` adds
+  a short shake on top. `CompassUI` (HUD) points at the nearest `CompassTarget`.
+  Design: `COMBAT_DESIGN.md` (V1); V2 decisions in `DECISIONS.md` (2026-12-18).
 - **Screens use `Services`, never `PlayerPrefs`.**
   - `CoinCounter` (Home) adds and shows coins through `Services.Save` (key `coins`).
   - `SoundToggleUI` (`Assets/Scripts/Game/UI`) on the reusable prefab

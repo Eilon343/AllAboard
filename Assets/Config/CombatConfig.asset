@@ -23,5 +23,12 @@ MonoBehaviour:
   playerCannonDamage: 8
   aimAssistDegrees: 10
   enemyReloadSeconds: 2.2
-  enemyMaxHp: 80
+  enemyMaxHp: 160
   enemyCannonDamage: 5
+  enemyAimAssistDegrees: 25
+  enemyTelegraphSeconds: 0.6
+  manoeuvreMinSeconds: 3
+  manoeuvreMaxSeconds: 6
+  orbitMinDistance: 4
+  orbitMaxDistance: 7
+  pullBackDistance: 10

@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.UI;
 
 public sealed class CombatEncounter : MonoBehaviour
 {
@@ -8,7 +7,6 @@ public sealed class CombatEncounter : MonoBehaviour
     [SerializeField] private Broadside[] playerBroadsides;
     [SerializeField] private Broadside[] enemyBroadsides;
     [SerializeField] private EnemyPilot pilot;
-    [SerializeField] private Toggle modeToggle;
     [SerializeField] private EncounterResultUI resultUI;
     [SerializeField] private CoinCounter coinCounter;
     [SerializeField] private EncounterShip encounterShip;
@@ -42,7 +40,7 @@ public sealed class CombatEncounter : MonoBehaviour
         {
             //checking if combat intiated then starting it
             case State.Idle:
-                if (!modeToggle.isOn && !encounterShip.IsResolved && distance <= combat.engageRange)
+                if (!encounterShip.IsResolved && distance <= combat.engageRange)
                     StartFight();
                 return;
             //while fighting check if the fighting ends
@@ -51,6 +49,7 @@ public sealed class CombatEncounter : MonoBehaviour
                 {
                     CurrentState = State.OutOfRange;
                     _escapeTimer = 0f;
+                    cameraFollow.Focus = null;   // escaping: follow the player, the compass shows the enemy
                     SetFiring(playerBroadsides, enemy, false);
                     SetFiring(enemyBroadsides, player, false);
                     return;
@@ -64,6 +63,7 @@ public sealed class CombatEncounter : MonoBehaviour
                 {
                     CurrentState = State.Fighting;
                     _escapeTimer = 0f;
+                    cameraFollow.Focus = enemy.transform;
                     SetFiring(playerBroadsides, enemy, true);
                     SetFiring(enemyBroadsides, player, true);
                     return;
@@ -87,7 +87,6 @@ public sealed class CombatEncounter : MonoBehaviour
         }
         cameraFollow.Focus = enemy.transform;
         CurrentState = State.Fighting;
-        modeToggle.interactable = false;
         SetFiring(playerBroadsides, enemy, true);
         SetFiring(enemyBroadsides, player, true);
         pilot.Target = player;
@@ -110,7 +109,6 @@ public sealed class CombatEncounter : MonoBehaviour
         SetFiring(playerBroadsides, enemy, false);
         SetFiring(enemyBroadsides, player, false);
         pilot.Hunting = false;
-        modeToggle.interactable = true;
     }
 
     private void End(bool won)
