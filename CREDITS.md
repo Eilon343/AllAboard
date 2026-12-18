@@ -32,6 +32,22 @@ Created for All Aboard! with Claude Code assistance, integrated by Eilon Grinber
 
 Development history: [PR #4](https://github.com/Eilon343/AllAboard/pull/4).
 
+### Compass, enemy health bar and enemy ship artwork
+
+Generated for All Aboard! by Eilon Grinberg with Google Nano Banana (Gemini image generation),
+then imported into Unity. Used by the Level HUD compass, the enemy health bar and the enemy ship (Combat V2).
+
+| Asset | Path |
+|---|---|
+| Compass dial | `Assets/Sprites/UI/Compass/IMG_CompassDial.png` |
+| Compass needle | `Assets/Sprites/UI/Compass/IMG_CompassArrow.png` |
+| Compass cap | `Assets/Sprites/UI/Compass/IMG_CompassCap.png` |
+| Health bar frame | `Assets/Sprites/UI/EnemyHealthBar/IMG_HealthFrame.png` |
+| Health bar fill | `Assets/Sprites/UI/EnemyHealthBar/IMG_HealthFill.png` |
+| Enemy ship | `Assets/Sprites/Ship/IMG_ENEMY_SHIP.png` |
+
+Classification: original project-specific, AI-generated artwork.
+
 ## Fonts and bundled resources
 
 | Font | Source | License notice retained in repository |
