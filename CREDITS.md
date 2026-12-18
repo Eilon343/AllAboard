@@ -12,8 +12,8 @@ This document records the provenance of the project artwork, audio, and fonts. A
 
 Designed specifically for All Aboard! by Dor Mandel, based on his own sketches, concepts and visual direction, with ChatGPT assistance for asset creation and refinement. Dor selected, edited, exported and integrated the artwork in Unity.
 
-- Ship hull, front and rear sails, four cannons and anchor: `Assets/Sprites/Ship/Ship_Parts/` (PNG and editable SVG files).
-- Main ship sprite: `Assets/Sprites/Ship/IMG_SHIP.png`.
+- Ship hull, front and rear sails, four cannons and anchor: `Assets/Sprites/Ship/Player/Ship_Parts/` (PNG and editable SVG files).
+- Main ship sprite: `Assets/Sprites/Ship/Player/IMG_SHIP.png`.
 - App icon: `Assets/Sprites/Icon/ICN_IMG_AllAboard.png`.
 
 Classification: original project-specific, AI-assisted artwork. The main ship sprite and app icon are attributed to the team's AI-assisted design process; confirm that the final exported files correspond to those designs.
@@ -32,10 +32,10 @@ Created for All Aboard! with Claude Code assistance, integrated by Eilon Grinber
 
 Development history: [PR #4](https://github.com/Eilon343/AllAboard/pull/4).
 
-### Compass, enemy health bar and enemy ship artwork
+### Compass, enemy health bar and enemy ships artwork
 
 Generated for All Aboard! by Eilon Grinberg with Google Nano Banana (Gemini image generation),
-then imported into Unity. Used by the Level HUD compass, the enemy health bar and the enemy ship (Combat V2).
+then imported into Unity. Used by the Level HUD compass, the enemy health bar and the enemy ships (Combat V2).
 
 | Asset | Path |
 |---|---|
@@ -44,7 +44,11 @@ then imported into Unity. Used by the Level HUD compass, the enemy health bar an
 | Compass cap | `Assets/Sprites/UI/Compass/IMG_CompassCap.png` |
 | Health bar frame | `Assets/Sprites/UI/EnemyHealthBar/IMG_HealthFrame.png` |
 | Health bar fill | `Assets/Sprites/UI/EnemyHealthBar/IMG_HealthFill.png` |
-| Enemy ship | `Assets/Sprites/Ship/IMG_ENEMY_SHIP.png` |
+| Enemy ship, weak: skiff | `Assets/Sprites/Ship/Enemies/Weak/IMG_ENEMY_SKIFF.png` |
+| Enemy ship, weak: sloop | `Assets/Sprites/Ship/Enemies/Weak/IMG_ENEMY_SLOOP.png` |
+| Enemy ship, medium: brig | `Assets/Sprites/Ship/Enemies/Medium/IMG_ENEMY_BRIG.png` |
+| Enemy ship, medium: corsair | `Assets/Sprites/Ship/Enemies/Medium/IMG_ENEMY_CORSAIR.png` |
+| Enemy ship, strong: warship | `Assets/Sprites/Ship/Enemies/Strong/IMG_ENEMY_WARSHIP.png` |
 
 Classification: original project-specific, AI-generated artwork.
 
