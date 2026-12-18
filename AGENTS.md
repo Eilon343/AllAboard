@@ -27,11 +27,14 @@ and audio are planned, not built.
   1. `Services.Config = new UgsConfigService(economyConfig, combatConfig)` (local defaults: the assets
      from Bootstrap's fields in the Bootstrap scene)
   2. `Services.Auth = new UgsAuthService()`, `await StartAsync()` (UGS `development`, anonymous or cached session)
-  3. `Services.Save = new CloudSaveService(...)`, `await LoadAsync()` (before anyone reads the save)
-  4. `await config.FetchAsync(...)` (Remote Config, only when signed in, 3 s max)
-  5. `Services.Settings = new SettingsService(Services.Save)`
-  6. `Services.PlayerHealth = new ShipHealth(maxHp)` (max HP from the saved upgrade level and the final config)
-  7. load Home
+  3. `StartAnalytics()`: consent (granted in the Editor and development builds only), then
+     `Services.Analytics` = `UgsAnalytics`, or `DebugAnalytics` when UGS did not initialize
+  4. `Services.Save = new CloudSaveService(...)`, `await LoadAsync()` (before anyone reads the save)
+  5. `await config.FetchAsync(...)` (Remote Config, only when signed in, 3 s max), then `config_assigned`
+     if the config is Remote
+  6. `Services.Settings = new SettingsService(Services.Save)`
+  7. `Services.PlayerHealth = new ShipHealth(maxHp)` (max HP from the saved upgrade level and the final config)
+  8. load Home
   `Bootstrap.SyncAsync()` runs at checkpoints (back to Home, back from the background): push when signed in,
   otherwise try to sign in again (at most every 30 s) and sync. Rules and fallbacks: `DECISIONS.md` (2026-12-09).
 - **Services** (`Assets/Scripts/Services`), each behind an interface:
@@ -48,6 +51,8 @@ and audio are planned, not built.
     Values live in `Assets/Config/EconomyConfig.asset` and match our economy sheet (linked in the README).
     It also hands out `CombatConfig` (`Assets/Config/CombatConfig.asset`): every combat tuning number
     (ranges, reload, damage, enemy HP, aim assist).
+  - `IAnalyticsService` → `UgsAnalytics` (UGS Analytics) or `DebugAnalytics` (log only): one method per
+    event in `EVENTS.md`. Nobody else calls the Analytics SDK. Names and types must match Event Manager.
   - `ShipHealth` (`Services.PlayerHealth`): the player's HP, kept across scenes.
   - `Services`: the static class where every script finds them.
 - **Combat V2** (`Assets/Scripts/Game/Combat`): `CombatEncounter` in Level runs the fight
@@ -69,10 +74,14 @@ and audio are planned, not built.
     sound on/off sprite (`Assets/Sprites/UI/SoundToggle`).
 - **Two assemblies:** `Game.asmdef` (`Assets/Scripts/Game`) references `Services`,
   `Unity.TextMeshPro` and `Unity.InputSystem`. `Services.asmdef` references only the UGS packages
-  (Core, Environments, Authentication, Cloud Save, Remote Config): Services never references Game.
+  (Core, Environments, Authentication, Cloud Save, Remote Config, Analytics): Services never references Game.
   Edit-mode tests: `Assets/Scripts/Tests/EditMode` (`Tests.EditMode.asmdef`), run from the Test Runner.
 - **Editor only** (`Assets/Editor/PlayFromBootstrap.cs`): Tools ▸ Play From Bootstrap makes Play
   start in Bootstrap, then return to the scene you were editing. Not in builds.
+- **Analytics Lab** (`Assets/Editor/AnalyticsLab`, Tools ▸ All Aboard ▸ Analytics Lab): plays the real scenes
+  automatically and compares the events sent with what the game state says. Not in builds. It runs on the
+  `automated-test` profile (`UgsAuthService.TestProfile`): its own player, Cloud Save, local save prefix and
+  analytics `userID`. Rules: it never sends an event itself and never writes to the developer's save.
 - **Screen fit:** each screen has `SafeAreaFitter` on its main panel only, never on the Canvas.
   Buttons are at least 140×140.
 - Diagram: `Assets/Docs/Images/architecture.png`, shown in the README.

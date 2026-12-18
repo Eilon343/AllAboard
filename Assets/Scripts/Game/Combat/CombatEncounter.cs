@@ -13,7 +13,12 @@ public sealed class CombatEncounter : MonoBehaviour
     [SerializeField] private ShipCameraFollow cameraFollow;
     public enum State { Idle, Fighting, OutOfRange, Over }
     public State CurrentState { get; private set; }
+    /// <summary>True once a fight has started in this run; an escape does not reset it.</summary>
+    public bool HasStarted { get; private set; }
+    /// <summary>True once this run has a result, from the fight or the Friendly encounter.</summary>
+    public bool IsRunOver => CurrentState == State.Over || encounterShip.IsResolved;
     private float _escapeTimer;
+    private float _fightStartTime;
 
     private void Start()
     {
@@ -74,6 +79,12 @@ public sealed class CombatEncounter : MonoBehaviour
 
     private void StartFight()
     {
+        if (!HasStarted)   // fighting again after an escape is the same encounter
+        {
+            HasStarted = true;
+            _fightStartTime = Time.timeSinceLevelLoad;
+            Services.Analytics?.EncounterStarted((int)_fightStartTime);
+        }
         cameraFollow.Focus = enemy.transform;
         CurrentState = State.Fighting;
         SetFiring(playerBroadsides, enemy, true);
@@ -110,10 +121,19 @@ public sealed class CombatEncounter : MonoBehaviour
         SetFiring(enemyBroadsides, player, false);
         pilot.Hunting = false;
 
+        if (HasStarted)   // the debug keys can sink the player before any fight
+            Services.Analytics?.EncounterCompleted(
+                won,
+                (int)(Time.timeSinceLevelLoad - _fightStartTime),
+                won ? player.Health.CurrentHp : 0,
+                Services.Save.GetInt(UpgradeButton.LevelKey));
+
         if (won)
         {
             var economy = Services.Config.Economy;
-            coinCounter.Add(economy.coinsPerLevel + economy.plunderReward);
+            int reward = economy.coinsPerLevel + economy.plunderReward;
+            coinCounter.Add(reward);
+            Services.Analytics?.CoinsEarned(reward, "combat_win");
             resultUI.Show("Aggressive", true, economy.coinsPerLevel, economy.plunderReward);
         }
         else
