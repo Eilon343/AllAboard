@@ -61,6 +61,9 @@ public class Bootstrap : MonoBehaviour
             Services.Analytics.ConfigAssigned(config.AssignmentId, config.Economy.coinsPerLevel);
 
         Services.Settings = new SettingsService(Services.Save);  // now reads the loaded save
+        Services.Reminders = Application.platform == RuntimePlatform.Android ? new AndroidReminderService() : new DebugReminderService();
+        gameObject.AddComponent<ReminderScheduler>();
+
 
         // ADDED HP system:
         int upgradeLevel = Services.Save.GetInt(
@@ -116,6 +119,12 @@ public class Bootstrap : MonoBehaviour
     {
         if (pause) _ = Services.Save?.PushAsync();
         else _ = SyncAsync();   // back from the background: reconnect if the game started offline
+    }
+
+    // Losing focus (notification shade, app switcher) can be the last moment before Android kills us.
+    private void OnApplicationFocus(bool hasFocus)
+    {
+        if (!hasFocus) _ = Services.Save?.PushAsync();
     }
 
     // A checkpoint: push when signed in; when offline, try to sign in again and sync without a restart.

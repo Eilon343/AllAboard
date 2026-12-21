@@ -4,6 +4,7 @@ using UnityEngine.SceneManagement;
 public class ScreenFlow : MonoBehaviour
 {
     bool _leaving;   // a second tap before the scene changes must not send the event again
+    public const string LevelsFinishedKey = "levels.finished";   // the reminder question waits for the first one
 
     public void Play()
     {
@@ -20,8 +21,13 @@ public class ScreenFlow : MonoBehaviour
         _leaving = true;
         // Leaving before a result is a quit; after it, the run ended normally.
         var combat = FindAnyObjectByType<CombatEncounter>();
-        if (combat != null && !combat.IsRunOver)
-            Services.Analytics?.LevelQuit((int)Time.timeSinceLevelLoad, combat.HasStarted);
+        if (combat != null)
+        {
+            if (combat.IsRunOver)
+                Services.Save.SetInt(LevelsFinishedKey, Services.Save.GetInt(LevelsFinishedKey) + 1);
+            else
+                Services.Analytics?.LevelQuit((int)Time.timeSinceLevelLoad, combat.HasStarted);
+        }
 
         _ = Bootstrap.SyncAsync();   // push, or reconnect and sync if the game started offline
         SceneManager.LoadScene("Home");
