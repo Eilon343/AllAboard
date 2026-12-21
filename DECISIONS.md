@@ -299,7 +299,7 @@ Cloud progress synchronization remains the responsibility of ISaveService and Cl
 
 **Why:** The game is one thumb on the wheel. A fire button needs a second thumb, and a chance roll gave the player nothing to do. Steering into position is a skill that fits the controls. Aim assist keeps hits fair on a small screen. Escape gives a weak ship a way out instead of a forced loss. A profiler capture on the phone showed combat costs under 0.03 ms a frame with no garbage, so pooling paid off.
 
-**AI:** Claude laid out the options, wrote the plan (`COMBAT_PLAN.md`) and reviewed each task. I wrote most of the code; Claude fixed scripts when I asked, ran the Editor checks and read the profiler capture.
+**AI:** Claude laid out the options, wrote the plan (`COMBAT_PLAN.md`, now only in git history) and reviewed each task. I wrote most of the code; Claude fixed scripts when I asked, ran the Editor checks and read the profiler capture.
 
 **Who:** Eilon.
 

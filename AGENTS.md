@@ -66,7 +66,7 @@ and audio are planned, not built.
   every result. `ShipCameraFollow` frames the free area between the HUD and the wheel: `Focus`
   zooms out to keep both ships on screen in a fight, and is cleared while escaping; `Shake` adds
   a short shake on top. `CompassUI` (HUD) points at the nearest `CompassTarget`.
-  Design: `COMBAT_DESIGN.md` (V1); V2 decisions in `DECISIONS.md` (2026-12-18).
+  Decisions: `DECISIONS.md` (V1 2026-12-05, V2 2026-12-18).
 - **Screens use `Services`, never `PlayerPrefs`.**
   - `CoinCounter` (Home) adds and shows coins through `Services.Save` (key `coins`).
   - `SoundToggleUI` (`Assets/Scripts/Game/UI`) on the reusable prefab
