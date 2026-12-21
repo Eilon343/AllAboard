@@ -32,7 +32,8 @@ and audio are planned, not built.
   4. `Services.Save = new CloudSaveService(...)`, `await LoadAsync()` (before anyone reads the save)
   5. `await config.FetchAsync(...)` (Remote Config, only when signed in, 3 s max), then `config_assigned`
      if the config is Remote
-  6. `Services.Settings = new SettingsService(Services.Save)`
+  6. `Services.Settings = new SettingsService(Services.Save)`, then `Services.Reminders`
+     (`AndroidReminderService` on a phone, `DebugReminderService` elsewhere) and `ReminderScheduler`
   7. `Services.PlayerHealth = new ShipHealth(maxHp)` (max HP from the saved upgrade level and the final config)
   8. load Home
   `Bootstrap.SyncAsync()` runs at checkpoints (back to Home, back from the background): push when signed in,
@@ -53,6 +54,10 @@ and audio are planned, not built.
     (ranges, reload, damage, enemy HP, aim assist).
   - `IAnalyticsService` → `UgsAnalytics` (UGS Analytics) or `DebugAnalytics` (log only): one method per
     event in `EVENTS.md`. Nobody else calls the Analytics SDK. Names and types must match Event Manager.
+  - `IReminderService` (`Services.Reminders`) → `AndroidReminderService` (Mobile Notifications package)
+    or `DebugReminderService` (log only). `ReminderRule` holds the reminder text and time rule.
+    `ReminderPromptUI` (Home) asks "Want a reminder?" after the first finished level;
+    `ReminderScheduler` (`Game/Reminder`, on Bootstrap) schedules on leave and cancels on return.
   - `ShipHealth` (`Services.PlayerHealth`): the player's HP, kept across scenes.
   - `Services`: the static class where every script finds them.
 - **Combat V2** (`Assets/Scripts/Game/Combat`): `CombatEncounter` in Level runs the fight

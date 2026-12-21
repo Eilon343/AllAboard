@@ -3,6 +3,27 @@
 
 A few decisions we made while putting together the first version of **All Aboard!**. We're keeping this log short and adding to it as we actually make choices.
 
+## 2026-12-21 — Return reminder: when we ask, and the reminder rule
+
+**Problem:** Milestone 8 adds a local notification that brings the player back. Since Android 13 a game needs the player's permission to show notifications. If the system dialog appears at launch, before the player knows the game, most players refuse it.
+
+**Options:** for when to ask: at launch / when back on Home after the first finished level / after the first upgrade / after the third level. For the delay: 8 h / 24 h / 48 h. If the player says No: never ask again / ask once more later.
+
+**Chose:**
+- **When we ask.** Our own "Want a reminder?" popup appears when the player is back on Home after their first finished level. The Android permission dialog appears only after the player taps Yes. Never at launch.
+- **If the player says No,** we save the answer and never ask again, and no reminder is scheduled.
+- **When it fires.** One reminder is scheduled when the player leaves the game, 24 hours later. If that time falls outside awake hours (10:00–21:00 on the phone's clock), it moves to the next 10:00.
+- **How often.** At most one reminder is waiting at a time. Coming back to the game cancels it, and leaving again schedules a new one.
+- **Text.** Title: "Ships on the horizon!" Body: "Your crew is ready, Captain. Set sail and claim your plunder."
+
+**Why:** after one finished level the player has seen the game and has a reason to come back, so a Yes means something. Our own question first explains why we ask, and a No to our popup keeps the system dialog unused. One reminder a day, only in awake hours, brings players back without being annoying or waking anyone up.
+
+**Status:** built (`IReminderService`, `ReminderPromptUI`, `ReminderScheduler`, `ReminderRule`). The time rule has edit-mode tests. Tested in Play on the `automated-test` profile, and on a Samsung Galaxy: our popup, then the Android permission dialog, then the notification, with a temporary 2-minute delay for the test.
+
+**AI:** Claude suggested the options and wrote this entry. The choices are mine.
+
+**Who:** Eilon.
+
 ## 2026-12-18 — Combat V2: a fair 1-v-1 fight
 
 **Problem:** in Combat V1 a fight could be won without steering, and the enemy almost never hit. Its broadsides fired with no aim assist at where the player was, the ships were slow (top speed 1.85) and the player's hit circle was wide, so a fight had a "magic path" and nothing to dodge.
