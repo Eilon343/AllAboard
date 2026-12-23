@@ -49,6 +49,9 @@ public sealed class ShipMotor2D : MonoBehaviour
     private float _rudder;
     private float _yawRate;
 
+    /// <summary>Scales thrust and top speed. 1 = the numbers in the Inspector.</summary>
+    public float SpeedMultiplier { get; set; } = 1f;
+
     /// <summary>Cache the physics body used for all ship motion.</summary>
     private void Awake()
     {
@@ -65,12 +68,13 @@ public sealed class ShipMotor2D : MonoBehaviour
         if (_wheel == null) return;
 
         float dt = Time.fixedDeltaTime;
+        float maxSpeed = _maxSpeed * SpeedMultiplier;
         float targetRudder = GetRudderTarget(_wheel.Steering);
         float rudderBlend = 1f - Mathf.Exp(-_rudderResponse * dt);
         _rudder = Mathf.Lerp(_rudder, targetRudder, rudderBlend);
 
         // The hull does not instantly reach its requested turning speed.
-        float speedRatio = Mathf.Clamp01(_body.linearVelocity.magnitude / _maxSpeed);
+        float speedRatio = Mathf.Clamp01(_body.linearVelocity.magnitude / maxSpeed);
         float turnAuthority = Mathf.Lerp(_turnAtRest, 1f, speedRatio);
         float targetYawRate = _rudder * _turnSpeed * turnAuthority;
         float yawBlend = 1f - Mathf.Exp(-_yawResponse * dt);
@@ -87,14 +91,14 @@ public sealed class ShipMotor2D : MonoBehaviour
 
         // Drag acts in world space, then engine thrust accelerates forward.
         velocity *= Mathf.Exp(-_waterDrag * dt);
-        velocity += forward * (_acceleration * dt);
+        velocity += forward * (_acceleration * SpeedMultiplier * dt);
 
         // Water resists sideways sliding while retaining some drifting.
         float lateralSpeed = Vector2.Dot(velocity, right);
         float lateralBlend = 1f - Mathf.Exp(-_sidewaysGrip * dt);
         velocity -= right * (lateralSpeed * lateralBlend);
 
-        _body.linearVelocity = Vector2.ClampMagnitude(velocity, _maxSpeed);
+        _body.linearVelocity = Vector2.ClampMagnitude(velocity, maxSpeed);
     }
 
     /// <summary>

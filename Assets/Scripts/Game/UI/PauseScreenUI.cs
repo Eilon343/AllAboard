@@ -16,8 +16,15 @@ public sealed class PauseScreenUI : MonoBehaviour
     [SerializeField] private GameObject _quitQuestion;
 
     [Header("Level")]
-    [SerializeField] private CombatEncounter _combat;
+    [SerializeField] private RunManager _run;
     [SerializeField] private ScreenFlow _screenFlow;
+
+    #endregion
+
+    #region Private Fields
+
+    // Game speed before the pause. It is 0 while the player chooses a booster.
+    private float _timeScaleBeforePause = 1f;
 
     #endregion
 
@@ -49,7 +56,7 @@ public sealed class PauseScreenUI : MonoBehaviour
     /// </summary>
     public void OpenMenu()
     {
-        if (_combat.IsRunOver)
+        if (_run.IsRunOver)
         {
             _screenFlow.Home();
             return;
@@ -63,8 +70,12 @@ public sealed class PauseScreenUI : MonoBehaviour
     /// </summary>
     public void Pause()
     {
-        if (_combat.IsRunOver)
+        if (_run.IsRunOver)
             return;
+
+        // Already paused (the app can leave the screen from the menu): keep the speed we remembered.
+        if (!_panel.activeSelf)
+            _timeScaleBeforePause = Time.timeScale;
 
         Time.timeScale = 0f;
         _panel.SetActive(true);
@@ -72,12 +83,13 @@ public sealed class PauseScreenUI : MonoBehaviour
     }
 
     /// <summary>
-    /// Hides the panel and lets game time run again. Called by the Resume button.
+    /// Hides the panel and returns to the speed from before the pause. Called by the Resume button.
+    /// If the player was choosing a booster, the game stays frozen behind the cards.
     /// </summary>
     public void Resume()
     {
         _panel.SetActive(false);
-        Time.timeScale = 1f;
+        Time.timeScale = _timeScaleBeforePause;
     }
 
     #endregion

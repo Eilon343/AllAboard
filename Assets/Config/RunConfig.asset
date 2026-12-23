@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f176022d3e6f33f489e298fca7523117, type: 3}
+  m_Name: RunConfig
+  m_EditorClassIdentifier: Services::RunConfig
+  spawnDistance: 14
+  spawnArcDegrees: 60
+  delayAfterSink: 1.6
+  waves:
+  - ships:
+    - {fileID: 11400000, guid: 64819bd7fb2afba418af89a8e4902953, type: 2}
+    - {fileID: 11400000, guid: 64819bd7fb2afba418af89a8e4902953, type: 2}
+  - ships:
+    - {fileID: 11400000, guid: 64819bd7fb2afba418af89a8e4902953, type: 2}
+    - {fileID: 11400000, guid: 6208aec4817276b4db5a0c2d1c791682, type: 2}
+  - ships:
+    - {fileID: 11400000, guid: 6208aec4817276b4db5a0c2d1c791682, type: 2}
+    - {fileID: 11400000, guid: 06055448f9a19d14d93958132705d507, type: 2}
+  - ships:
+    - {fileID: 11400000, guid: 06055448f9a19d14d93958132705d507, type: 2}
+    - {fileID: 11400000, guid: 1b175f497947fb54eb14fe19652452ee, type: 2}
+  - ships:
+    - {fileID: 11400000, guid: 78d0f220a886c67478729a07ddd27301, type: 2}
+  breathSeconds: 1.5
