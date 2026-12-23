@@ -14,5 +14,8 @@ public enum HapticType
 /// </summary>
 public interface IHapticsService
 {
+    // False on phones that can only turn the motor on and off: every strength feels the same.
+    bool HasStrengthControl { get; }
+
     void Play(HapticType type);
 }

@@ -8,6 +8,9 @@ public sealed class DebugHapticsService : IHapticsService
 {
     private readonly ISettingsService _settings;
 
+    // The Editor has no motor, so there is nothing to limit.
+    public bool HasStrengthControl => true;
+
     public DebugHapticsService(ISettingsService settings)
     {
         _settings = settings;

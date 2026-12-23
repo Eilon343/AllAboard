@@ -29,6 +29,12 @@ public sealed class AndroidHapticsService : IHapticsService
 
     #endregion
 
+    #region Properties
+
+    public bool HasStrengthControl { get; }
+
+    #endregion
+
     #region Setup
 
     /// <summary>
@@ -49,6 +55,7 @@ public sealed class AndroidHapticsService : IHapticsService
 
             _effectClass = new AndroidJavaClass("android.os.VibrationEffect");
             _canVibrate = _vibrator != null && _vibrator.Call<bool>("hasVibrator");
+            HasStrengthControl = _canVibrate && _vibrator.Call<bool>("hasAmplitudeControl");
         }
         catch (AndroidJavaException ex)
         {
