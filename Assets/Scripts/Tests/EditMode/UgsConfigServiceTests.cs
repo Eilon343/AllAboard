@@ -28,7 +28,7 @@ public class UgsConfigServiceTests
     [Test]
     public void NewService_UsesLocalDefaults()
     {
-        var config = new UgsConfigService(_defaults, null);
+        var config = new UgsConfigService(_defaults, null, null);
         Assert.AreSame(_defaults, config.Economy);
         Assert.AreEqual(UgsConfigService.LocalSource, config.Source);
     }
@@ -36,7 +36,7 @@ public class UgsConfigServiceTests
     [Test]
     public void FetchAsync_SignedOut_KeepsLocalDefaults()
     {
-        var config = new UgsConfigService(_defaults, null);
+        var config = new UgsConfigService(_defaults, null, null);
         var task = config.FetchAsync(signedIn: false);
         Assert.IsTrue(task.IsCompleted);
         Assert.AreSame(_defaults, config.Economy);

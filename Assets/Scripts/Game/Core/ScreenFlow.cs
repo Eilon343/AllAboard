@@ -19,9 +19,9 @@ public class ScreenFlow : MonoBehaviour
         if (_leaving) return;
         _leaving = true;
         // Leaving before a result is a quit; after it, the run ended normally.
-        var combat = FindAnyObjectByType<CombatEncounter>();
-        if (combat != null && !combat.IsRunOver)
-            Services.Analytics?.LevelQuit((int)Time.timeSinceLevelLoad, combat.HasStarted);
+        var run = FindAnyObjectByType<RunManager>();
+        if (run != null && !run.IsRunOver)
+            Services.Analytics?.LevelQuit((int)Time.timeSinceLevelLoad, run.HasStarted);
 
         _ = Bootstrap.SyncAsync();   // push, or reconnect and sync if the game started offline
         SceneManager.LoadScene("Home");

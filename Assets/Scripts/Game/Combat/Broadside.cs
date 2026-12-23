@@ -31,14 +31,13 @@ public sealed class Broadside : MonoBehaviour
         if (_reloadTimer > 0f) _reloadTimer -= Time.deltaTime;
         //2. is the target beside this side and in range?
         CombatConfig combat = Services.Config.Combat;
-        TargetInArc = Target != null && !Target.IsSunk && CombatMath.IsInArc(owner.Body.position, SideNormal, Target.Body.position, combat.broadsideArcDegrees, combat.cannonRange);
-        //3. fire when allowed
+        TargetInArc = Target != null && !Target.IsSunk && CombatMath.IsInArc(owner.Body.position, SideNormal, Target.Body.position, combat.broadsideArcDegrees, owner.Stats.cannonRange);        //3. fire when allowed
         bool canFire = Firing && TargetInArc && _reloadTimer <= 0f && !owner.IsSunk;
         //thr player fires, no warning
         if (owner.Team == Team.Player)
         {
             if (canFire)
-                Fire(combat);
+                Fire();
             return;
         }
 
@@ -52,9 +51,9 @@ public sealed class Broadside : MonoBehaviour
         if (!Warning)
         {
             Warning = true;
-            _warningTimer = combat.enemyTelegraphSeconds;
+            _warningTimer = owner.Stats.warningSeconds;
             float flightTime = Vector2.Distance(owner.Body.position, Target.Body.position) / combat.cannonBallSpeed;
-            _aimPoint = Target.Body.position + Target.Body.linearVelocity * (combat.enemyTelegraphSeconds + flightTime);
+            _aimPoint = Target.Body.position + Target.Body.linearVelocity * (owner.Stats.warningSeconds + flightTime);
             return;
         }
 
@@ -63,21 +62,22 @@ public sealed class Broadside : MonoBehaviour
         if (_warningTimer < 0f)
         {
             Warning = false;
-            Fire(combat);
+            Fire();
         }
     }
 
-    private void Fire(CombatConfig combat)
+    private void Fire()
     {
         StartCoroutine(FireVolley());
-        _reloadTimer = (owner.Team == Team.Player) ? combat.playerReloadSeconds : combat.enemyReloadSeconds;
+        _reloadTimer = owner.Stats.reloadSeconds;
     }
     private IEnumerator FireVolley()
     {
         CombatConfig combat = Services.Config.Combat;
-        bool isPlayer = owner.Team == Team.Player;
-        int damage = isPlayer ? combat.playerCannonDamage : combat.enemyCannonDamage;
-        float assist = isPlayer ? combat.aimAssistDegrees : combat.enemyAimAssistDegrees;
+        bool isPlayer = owner.Team == Team.Player;   // still needed below, for the aim
+        ShipStats stats = owner.Stats;
+        int damage = stats.cannonDamage;
+        float assist = stats.aimAssistDegrees;
 
         int count = Mathf.Min(muzzles.Length, combat.cannonsPerSide);
         for (int i = 0; i < count; i++)
@@ -92,7 +92,7 @@ public sealed class Broadside : MonoBehaviour
                 aimAt, aimVelocity, combat.cannonBallSpeed, assist);
 
             cannonBallPool.Get().Launch(muzzle, direction, owner.Team, damage,
-                combat.cannonBallSpeed, combat.cannonRange, cannonBallPool);
+                combat.cannonBallSpeed, stats.cannonRange, cannonBallPool);
 
             yield return _wait;   // short gap before the next cannon
         }

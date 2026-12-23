@@ -7,10 +7,12 @@ public class ShipCombatant : MonoBehaviour
     [SerializeField] private Team team;
     public Team Team => team;
     public ShipHealth Health { get; private set; }
+    public ShipStats Stats { get; set; }
     public Rigidbody2D Body { get; private set; }
     public bool IsSunk { get; private set; }
     public event Action<ShipCombatant> Sunk;
     public event Action<int> Damaged;
+    public event Action<ShipCombatant> Revived;
     public void TakeHit(int damage)
     {
         if (IsSunk) return;   // already sunk, nothing to do
@@ -27,6 +29,14 @@ public class ShipCombatant : MonoBehaviour
         {
             Health = Services.PlayerHealth;
             Health.RestoreHP();
+            CombatConfig combat = Services.Config.Combat;
+            Stats = new ShipStats
+            {
+                cannonDamage = combat.playerCannonDamage,
+                reloadSeconds = combat.playerReloadSeconds,
+                cannonRange = combat.cannonRange,
+                aimAssistDegrees = combat.aimAssistDegrees
+            };
         }
         else
         {
@@ -47,6 +57,15 @@ public class ShipCombatant : MonoBehaviour
         Body.angularVelocity = 0f;
 
         Sunk?.Invoke(this);
+    }
+
+    public void Revive()
+    {
+        Health.RestoreHP();
+        IsSunk = false;
+        var motor = GetComponent <ShipMotor2D>();
+        if (motor != null) motor.enabled = true;
+        Revived?.Invoke(this);
     }
 
 

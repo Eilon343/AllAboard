@@ -11,6 +11,7 @@ public sealed class EnemyHealthBar : MonoBehaviour
     {
         ship.Health.Changed += Show;
         ship.Sunk += OnSunk;
+        ship.Revived += OnRevived;
         Show();
     }
 
@@ -18,6 +19,11 @@ public sealed class EnemyHealthBar : MonoBehaviour
     private void OnSunk(ShipCombatant obj)
     {
         gameObject.SetActive(false);
+    }
+    private void OnRevived(ShipCombatant obj)
+    {
+        gameObject.SetActive(true);
+        Show();
     }
 
     private void Show()
@@ -37,6 +43,7 @@ public sealed class EnemyHealthBar : MonoBehaviour
         {
             ship.Health.Changed -= Show;
             ship.Sunk -= OnSunk;
+            ship.Revived -= OnRevived;
         }
     }
 }

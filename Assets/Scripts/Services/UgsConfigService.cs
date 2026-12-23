@@ -25,6 +25,7 @@ public class UgsConfigService : IConfigService
 
     public EconomyConfig Economy { get; private set; }
     public CombatConfig Combat { get; }
+    public RunConfig Run { get; }
     public string Source { get; private set; } = LocalSource;
     public string AssignmentId { get; private set; }   // Remote Config assignment; null unless Source is Remote
 
@@ -34,11 +35,12 @@ public class UgsConfigService : IConfigService
     struct UserAttributes { }
     struct AppAttributes { }
 
-    public UgsConfigService(EconomyConfig economyDefaults, CombatConfig combatConfig)
+    public UgsConfigService(EconomyConfig economyDefaults, CombatConfig combatConfig, RunConfig run)
     {
         _defaults = economyDefaults;
         Economy = economyDefaults;   // the local defaults work offline from the first frame
         Combat = combatConfig;
+        Run = run;
     }
 
     // Called once by Bootstrap, after sign-in. On any failure the local defaults stay in place.

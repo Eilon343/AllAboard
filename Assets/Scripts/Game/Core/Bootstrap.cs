@@ -13,6 +13,7 @@ public class Bootstrap : MonoBehaviour
     public const string EditorTestProfileKey = "AllAboard.AnalyticsLab.TestProfile";
     [SerializeField] EconomyConfig economyConfig;
     [SerializeField] CombatConfig combatConfig;
+    [SerializeField] RunConfig runConfig;
 
     // Android runs at 30 fps unless told otherwise. See DECISIONS.md (2026-12-01).
     const int TargetFrameRate = 60;
@@ -33,8 +34,10 @@ public class Bootstrap : MonoBehaviour
             Debug.LogError("Bootstrap: drag the EconomyConfig asset into the Economy Config field");
         if (combatConfig == null)
             Debug.LogError("Bootstrap: drag the CombatConfig asset into the Combat Config field");
+        if (runConfig == null)
+            Debug.LogError("Bootstrap: drag the RunConfig assest into the Run Config field");
         // Start every service here, in order
-        var config = new UgsConfigService(economyConfig, combatConfig);   // local defaults until Remote Config answers
+        var config = new UgsConfigService(economyConfig, combatConfig, runConfig);   // local defaults until Remote Config answers
         Services.Config = config;
 
         bool testProfile = false;
