@@ -11,12 +11,12 @@ and gives haptic feedback. Submit on a `milestone-8` branch cut from `develop`.
 | [M8] Return reminder notification | Eilon | 25 | ✅ Done (2026-12-21), tested on a Galaxy |
 | [M8] Save progress on focus loss and pause | Eilon | 20 | ✅ Done (2026-12-21), video in README |
 | [M8] DECISIONS.md – notification permission and reminder rule | Eilon | 10 | ✅ Done (2026-12-21) |
-| [M8] Haptics service with native Android call | Dor | 20 | To do |
-| [M8] Pause screen on return + game-time timers | Dor | 10 | To do |
-| [M8] PERMISSIONS.md | Dor | 15 | To do (after haptics) |
+| [M8] Haptics service with native Android call | Dor | 20 | Built (2026-12-23), tested in the Editor, phone test pending |
+| [M8] Pause screen on return + game-time timers | Dor | 10 | Built (2026-12-23), tested in the Editor, phone test pending |
+| [M8] PERMISSIONS.md | Dor | 15 | To do (after both PRs are merged) |
 | [M8] Merge and submit milestone-8 | Eilon + Dor | – | To do |
 
-Eilon's part is done on `feature/return-reminder`. Dor's handoff: [`MILESTONE8_HANDOFF_DOR.md`](MILESTONE8_HANDOFF_DOR.md).
+Eilon's part is done on `feature/return-reminder`. Dor's haptics and pause work is on `feature/haptics-pause`: a pause menu with settings and a quit question, a shared settings prefab and a debug Haptics Lab were added on top of the tickets. Dor's handoff: [`MILESTONE8_HANDOFF_DOR.md`](MILESTONE8_HANDOFF_DOR.md).
 
 ## Working apart
 

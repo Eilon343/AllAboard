@@ -10,8 +10,9 @@ Built so far: Home and Level screens, a small services architecture, wheel steer
 ocean, HP upgrades, and Combat V2 (broadside auto-fire against one enemy ship per level that aims,
 warns before each volley and manoeuvres; sink it, or escape by staying out of range), with a HUD
 compass and hit feedback. Every encounter is a fight: the Friendly/Aggressive toggle is removed and
-the Friendly popup is kept off. Sailing physics, modular ship parts, more encounter types, haptics
-and audio are planned, not built.
+the Friendly popup is kept off. Milestone 8 added vibration on three combat moments (with a Vibration
+toggle) and a pause menu with settings and a quit question. Sailing physics, modular ship parts, more
+encounter types and audio are planned, not built.
 
 ## Tech
 - Unity 6000.6.7f1, C#, URP 2D
@@ -33,7 +34,8 @@ and audio are planned, not built.
   5. `await config.FetchAsync(...)` (Remote Config, only when signed in, 3 s max), then `config_assigned`
      if the config is Remote
   6. `Services.Settings = new SettingsService(Services.Save)`, then `Services.Reminders`
-     (`AndroidReminderService` on a phone, `DebugReminderService` elsewhere) and `ReminderScheduler`
+     (`AndroidReminderService` on a phone, `DebugReminderService` elsewhere) and `ReminderScheduler`,
+     then `Services.Haptics` (`AndroidHapticsService` on a phone, `DebugHapticsService` elsewhere)
   7. `Services.PlayerHealth = new ShipHealth(maxHp)` (max HP from the saved upgrade level and the final config)
   8. load Home
   `Bootstrap.SyncAsync()` runs at checkpoints (back to Home, back from the background): push when signed in,
@@ -44,8 +46,9 @@ and audio are planned, not built.
   - `ISaveService` (GetInt / SetInt, LoadAsync / PushAsync) → `CloudSaveService`: local first on
     `PlayerPrefsSaveService` (the only class that touches PlayerPrefs), synced as one Cloud Save `progress`
     record (`coins`, `upgrade.hp`) at checkpoints.
-  - `ISettingsService` (SoundOn) → `SettingsService`. Saves `SoundOn` through `ISaveService`
+  - `ISettingsService` (SoundOn, VibrationOn) → `SettingsService`. Saves `SoundOn` through `ISaveService`
     (key `settings.soundOn`, on by default) and mutes or unmutes the game with `AudioListener.volume`.
+    Saves `VibrationOn` (key `settings.vibrationOn`, on by default).
   - `IConfigService` (Economy) → `UgsConfigService` (Remote Config overrides `coins_per_level`,
     `upgrade_base_cost` and `plunder_reward` on a runtime copy; the assets stay the defaults). Hands out `EconomyConfig`, a
     ScriptableObject with every economy number (rewards, prices, upgrade curve, `UpgradeCost(level)`).
@@ -58,6 +61,11 @@ and audio are planned, not built.
     or `DebugReminderService` (log only). `ReminderRule` holds the reminder text and time rule.
     `ReminderPromptUI` (Home) asks "Want a reminder?" after the first finished level;
     `ReminderScheduler` (`Game/Reminder`, on Bootstrap) schedules on leave and cancels on return.
+  - `IHapticsService` (`Services.Haptics`, `Play(HapticType)`) → `AndroidHapticsService` (Android's
+    `Vibrator` and `VibrationEffect.createWaveform` through `AndroidJavaObject`) or `DebugHapticsService`
+    (log only, "Haptics (local)"). Both do nothing when `VibrationOn` is off. `HapticPattern` holds the
+    timings and strengths of each moment. `Assets/Editor/AddVibratePermission.cs` adds
+    `android.permission.VIBRATE` to the Gradle manifest at build time (Player Settings unchanged).
   - `ShipHealth` (`Services.PlayerHealth`): the player's HP, kept across scenes.
   - `Services`: the static class where every script finds them.
 - **Combat V2** (`Assets/Scripts/Game/Combat`): `CombatEncounter` in Level runs the fight
@@ -71,12 +79,19 @@ and audio are planned, not built.
   every result. `ShipCameraFollow` frames the free area between the HUD and the wheel: `Focus`
   zooms out to keep both ships on screen in a fight, and is cleared while escaping; `Shake` adds
   a short shake on top. `CompassUI` (HUD) points at the nearest `CompassTarget`.
+  `CombatHaptics` (on `Scripts/Combat`) vibrates on player hit (0.2 s cooldown), enemy sunk and player sunk.
   Decisions: `DECISIONS.md` (V1 2026-12-05, V2 2026-12-18).
 - **Screens use `Services`, never `PlayerPrefs`.**
   - `CoinCounter` (Home) adds and shows coins through `Services.Save` (key `coins`).
   - `SoundToggleUI` (`Assets/Scripts/Game/UI`) on the reusable prefab
     `Assets/Prefabs/UI/SoundToggle.prefab` reads and sets `Services.Settings.SoundOn` and swaps the
     sound on/off sprite (`Assets/Sprites/UI/SoundToggle`).
+  - `VibrationToggleUI` (`TGL_Vibration`) does the same for `Services.Settings.VibrationOn`.
+    Sound and vibration share `Assets/Prefabs/UI/PNL_GameSettings.prefab`, used in Home's Settings
+    and in the pause menu. The account and developer panels stay in Home only.
+  - `PauseScreenUI` (Level, on `PopUps`): `PNL_PauseScreen` with menu, settings and quit question.
+    Opens from `BTN_Menu` and when the app leaves the screen, sets `Time.timeScale` to 0 and resets it
+    on every exit. After the run ended, MENU goes straight Home.
 - **Two assemblies:** `Game.asmdef` (`Assets/Scripts/Game`) references `Services`,
   `Unity.TextMeshPro` and `Unity.InputSystem`. `Services.asmdef` references only the UGS packages
   (Core, Environments, Authentication, Cloud Save, Remote Config, Analytics): Services never references Game.
@@ -87,6 +102,11 @@ and audio are planned, not built.
   automatically and compares the events sent with what the game state says. Not in builds. It runs on the
   `automated-test` profile (`UgsAuthService.TestProfile`): its own player, Cloud Save, local save prefix and
   analytics `userID`. Rules: it never sends an event itself and never writes to the developer's save.
+- **Reference Checker** (`Assets/Editor/ReferenceChecker.cs`, Tools ▸ All Aboard ▸ Check References): lists
+  missing scripts and empty references in our scripts in the open scenes. Read-only.
+- **Haptics Lab** (`Assets/Scripts/Game/Debug/HapticsLab.cs`, added by Bootstrap in the Editor and development
+  builds only): a HAPTICS button opens sliders to tune each vibration on a phone; COPY gives the values for
+  `HapticPattern`. Tuning lives in memory only, and the whole file is compiled out of release builds.
 - **Screen fit:** each screen has `SafeAreaFitter` on its main panel only, never on the Canvas.
   Buttons are at least 140×140.
 - Diagram: `Assets/Docs/Images/architecture.png`, shown in the README.

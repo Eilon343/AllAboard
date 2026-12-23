@@ -30,6 +30,26 @@ One local notification, 24 hours after the player leaves, moved into 10:00–21:
 |---|---|
 | ![Our "Want a reminder?" popup](Assets/Docs/Images/m8-reminder-popup.jpg) | ![The return reminder notification on a Samsung Galaxy](Assets/Docs/Images/m8-reminder-notification.jpg) |
 
+### Haptics
+
+The phone vibrates on three moments of a fight, through Android's own `VibrationEffect` (a native call through `AndroidJavaObject`, behind `IHapticsService`):
+
+| Moment | Feel |
+|---|---|
+| Player hit | short and light, at most one every 0.2 s |
+| Enemy sunk | two rising beats |
+| Player sunk | a long rumble that fades out |
+
+A **Vibration** toggle next to Sound turns it off (saved, on by default). `android.permission.VIBRATE` is added at build time by `AddVibratePermission`, because Unity adds it only for `Handheld.Vibrate`. Development builds have a **Haptics Lab** (HAPTICS button) for tuning the patterns on a phone. Why: [`DECISIONS.md`](DECISIONS.md) (2026-12-23).
+
+Phone test: pending.
+
+### Pause menu
+
+**MENU** in the HUD, or leaving the app during a level, freezes the game (`Time.timeScale = 0`) and opens the pause menu: **RESUME**, **SETTINGS** (the same sound and vibration toggles as Home, one shared prefab) and **QUIT**, which asks first because the fight will be lost. After a win or loss MENU goes straight Home.
+
+Phone test (leave during a fight and return): pending.
+
 ## Milestone 7 — Measure it, then test it
 
 UGS Analytics in the **development** environment: seven custom events sent from the game, one funnel, and a Game Override on a Remote Config key.

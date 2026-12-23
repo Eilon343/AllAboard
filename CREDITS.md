@@ -56,6 +56,17 @@ The two reminder images (Milestone 8) were generated on a flat green background,
 
 Classification: original project-specific, AI-generated artwork.
 
+### Vibration toggle icons
+
+Drawn by Claude (Anthropic) for this project (Milestone 8).
+
+| Asset | Path |
+|---|---|
+| Vibration on | `Assets/Sprites/UI/Icons/ICO_VibrationOn.png` |
+| Vibration off | `Assets/Sprites/UI/Icons/ICO_VibrationOff.png` |
+
+Classification: original project-specific, AI-generated artwork.
+
 ## Fonts and bundled resources
 
 | Font | Source | License notice retained in repository |
