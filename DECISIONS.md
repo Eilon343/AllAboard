@@ -18,7 +18,7 @@ A few decisions we made while putting together the first version of **All Aboard
 
 **Why:** the native call lets each moment feel different: a hit is light, a win is a reward, a loss is heavy. Enemy hits do not vibrate, because the player feels what happens to their own ship and a vibration on every cannonball would be noise. The build step makes the permission visible in one small script, needs no dead code, and does not touch a manifest that Unity and the packages also write.
 
-**Status:** built and tested in the Editor (Console lines for each moment, none with Vibration off, the toggle saves). Phone test pending: the three moments, Vibration off after a restart, the final pattern values.
+**Status:** built and tested in the Editor (Console lines for each moment, none with Vibration off, the toggle saves). Confirmed on an Android phone (2026-12-23): the three moments vibrate, and nothing vibrates with Vibration off, also after a restart. The pattern values are the first ones; fine tuning comes later.
 
 **AI:** Claude wired the scenes with temporary Editor scripts, checked the scene diffs and wrote this entry. The scripts from our handoff folder were copied unchanged. The choices are mine.
 
@@ -38,7 +38,7 @@ A few decisions we made while putting together the first version of **All Aboard
 
 **Why:** pausing on the way out is what keeps a phone call from costing a fight. A question costs one tap and protects the player from losing a fight by mistake. One prefab means one place to change the settings rows, so the two screens cannot drift apart.
 
-**Status:** built and tested in the Editor (MENU, SETTINGS, BACK, QUIT, NO, YES, a new level after quitting is not frozen, MENU after a result goes Home, the same values in Home and Pause, Check References clean on both scenes). Phone test pending: leave the app during a fight and return (PAUSED, enemy frozen, RESUME works).
+**Status:** built and tested in the Editor (MENU, SETTINGS, BACK, QUIT, NO, YES, a new level after quitting is not frozen, MENU after a result goes Home, the same values in Home and Pause, Check References clean on both scenes). Confirmed on an Android phone (2026-12-23): leaving during a fight and returning shows PAUSED, the enemy is frozen, and RESUME works.
 
 **AI:** Claude wired the scenes with temporary Editor scripts (deleted after use), checked the scene diffs and wrote this entry. The choices are mine.
 

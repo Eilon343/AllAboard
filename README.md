@@ -42,13 +42,17 @@ The phone vibrates on three moments of a fight, through Android's own `Vibration
 
 A **Vibration** toggle next to Sound turns it off (saved, on by default). `android.permission.VIBRATE` is added at build time by `AddVibratePermission`, because Unity adds it only for `Handheld.Vibrate`. Development builds have a **Haptics Lab** (HAPTICS button) for tuning the patterns on a phone. Why: [`DECISIONS.md`](DECISIONS.md) (2026-12-23).
 
-Phone test: pending.
+Phone test (2026-12-23, Android phone): all three moments vibrate, and with Vibration off nothing vibrates, also after a restart. Fine tuning of the patterns comes later.
 
 ### Pause menu
 
 **MENU** in the HUD, or leaving the app during a level, freezes the game (`Time.timeScale = 0`) and opens the pause menu: **RESUME**, **SETTINGS** (the same sound and vibration toggles as Home, one shared prefab) and **QUIT**, which asks first because the fight will be lost. After a win or loss MENU goes straight Home.
 
-Phone test (leave during a fight and return): pending.
+Phone test (2026-12-23, Android phone): leaving during a fight and returning shows PAUSED, the enemy is frozen, and RESUME continues the fight.
+
+### Permissions
+
+The final manifest has five permissions, and only the notification one needs the player's approval. What each one is, who added it and why: [`PERMISSIONS.md`](PERMISSIONS.md).
 
 ## Milestone 7 — Measure it, then test it
 
