@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// Freezes the level and shows the pause screen, with a question before quitting.
+/// Freezes the level and shows the pause screen, with settings and a question before quitting.
 /// Sits on an active object, because the screen itself starts hidden.
 /// </summary>
 public sealed class PauseScreenUI : MonoBehaviour
@@ -9,9 +9,10 @@ public sealed class PauseScreenUI : MonoBehaviour
     #region Inspector References
 
     [Header("Screens")]
-    // The whole pause screen: dark background, menu and quit question.
+    // The whole pause screen: dark background, menu, settings and quit question.
     [SerializeField] private GameObject _panel;
     [SerializeField] private GameObject _menu;
+    [SerializeField] private GameObject _settings;
     [SerializeField] private GameObject _quitQuestion;
 
     [Header("Level")]
@@ -67,7 +68,7 @@ public sealed class PauseScreenUI : MonoBehaviour
 
         Time.timeScale = 0f;
         _panel.SetActive(true);
-        CancelQuit();   // always start from the menu, not from the question
+        ShowOnly(_menu);   // always start from the menu
     }
 
     /// <summary>
@@ -81,15 +82,31 @@ public sealed class PauseScreenUI : MonoBehaviour
 
     #endregion
 
-    #region Quit Question
+    #region Screens Inside The Panel
+
+    /// <summary>
+    /// Opens the sound and vibration settings. Called by the Settings button.
+    /// </summary>
+    public void OpenSettings()
+    {
+        ShowOnly(_settings);
+    }
+
+    /// <summary>
+    /// Returns from the settings to the menu. Called by the Back button.
+    /// The toggles save every change by themselves.
+    /// </summary>
+    public void CloseSettings()
+    {
+        ShowOnly(_menu);
+    }
 
     /// <summary>
     /// Replaces the menu with "are you sure?". Called by the Quit button.
     /// </summary>
     public void AskQuit()
     {
-        _menu.SetActive(false);
-        _quitQuestion.SetActive(true);
+        ShowOnly(_quitQuestion);
     }
 
     /// <summary>
@@ -98,8 +115,17 @@ public sealed class PauseScreenUI : MonoBehaviour
     /// </summary>
     public void CancelQuit()
     {
-        _quitQuestion.SetActive(false);
-        _menu.SetActive(true);
+        ShowOnly(_menu);
+    }
+
+    /// <summary>
+    /// Shows one of the three screens and hides the other two.
+    /// </summary>
+    private void ShowOnly(GameObject screen)
+    {
+        _menu.SetActive(screen == _menu);
+        _settings.SetActive(screen == _settings);
+        _quitQuestion.SetActive(screen == _quitQuestion);
     }
 
     #endregion
