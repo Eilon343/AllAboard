@@ -63,6 +63,10 @@ public class Bootstrap : MonoBehaviour
         Services.Settings = new SettingsService(Services.Save);  // now reads the loaded save
         Services.Reminders = Application.platform == RuntimePlatform.Android ? new AndroidReminderService() : new DebugReminderService();
         gameObject.AddComponent<ReminderScheduler>();
+        // After Settings: the haptics service checks VibrationOn before every vibration.
+        Services.Haptics = Application.platform == RuntimePlatform.Android
+            ? new AndroidHapticsService(Services.Settings)
+            : new DebugHapticsService(Services.Settings);
 
 
         // ADDED HP system:

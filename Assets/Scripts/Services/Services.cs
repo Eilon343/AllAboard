@@ -8,4 +8,5 @@ public static class Services
     public static IAuthService Auth { get; set; }
     public static IAnalyticsService Analytics { get; set; }
     public static IReminderService Reminders { get; set; }
+    public static IHapticsService Haptics { get; set; }
 }
