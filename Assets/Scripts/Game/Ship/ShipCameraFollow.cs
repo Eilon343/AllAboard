@@ -41,6 +41,10 @@ public sealed class ShipCameraFollow : MonoBehaviour
     [Tooltip("Never zoom out further than this, even while escaping.")]
     [SerializeField, Min(0.1f)] private float _maxCombatSize = 12f;
 
+    [Header("Intro")]
+    [Tooltip("Size on the first frame. Must match the camera in Home.")]
+    [SerializeField, Min(0.1f)] private float _introSize = 3.3f;
+
     private Vector3 _followPosition;   // where the smooth follow is, without the shake
     private float _shakeStrength;
     private float _shakeSeconds;
@@ -64,6 +68,7 @@ public sealed class ShipCameraFollow : MonoBehaviour
         _cameraZ = transform.position.z;
         _camera = GetComponent<Camera>();
         _baseSize = _camera.orthographicSize;
+        _camera.orthographicSize = _introSize;   // starts close, then the normal zoom takes it out
         _followPosition = transform.position;
     }
 
@@ -122,7 +127,8 @@ public sealed class ShipCameraFollow : MonoBehaviour
         Vector3 desired = new Vector3(aim.x, aim.y - offsetY, _cameraZ);
 
         //both cases, smooth the position and the zoom
-        _followPosition = Vector3.SmoothDamp(_followPosition, desired, ref _cameraVelocity, _smoothTime);
+        float dt = Mathf.Min(Time.deltaTime, 0.05f);   // no jump on the long frame after a load
+        _followPosition = Vector3.SmoothDamp(_followPosition, desired, ref _cameraVelocity, _smoothTime, Mathf.Infinity, dt);
 
         //the shake is added on top and never fed back into the follow
         Vector3 shake = Vector3.zero;
@@ -133,6 +139,6 @@ public sealed class ShipCameraFollow : MonoBehaviour
             shake = (Vector3)(Random.insideUnitCircle * (_shakeStrength * fade));
         }
         transform.position = _followPosition + shake;
-        _camera.orthographicSize = Mathf.SmoothDamp(_camera.orthographicSize, targetSize, ref _zoomVelocity, _zoomSmoothTime);
+        _camera.orthographicSize = Mathf.SmoothDamp(_camera.orthographicSize, targetSize, ref _zoomVelocity, _zoomSmoothTime, Mathf.Infinity, dt);
     }
 }

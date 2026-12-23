@@ -29,14 +29,6 @@ public class ShipCombatant : MonoBehaviour
         {
             Health = Services.PlayerHealth;
             Health.RestoreHP();
-            CombatConfig combat = Services.Config.Combat;
-            Stats = new ShipStats
-            {
-                cannonDamage = combat.playerCannonDamage,
-                reloadSeconds = combat.playerReloadSeconds,
-                cannonRange = combat.cannonRange,
-                aimAssistDegrees = combat.aimAssistDegrees
-            };
         }
         else
         {

@@ -35,7 +35,7 @@ public class Bootstrap : MonoBehaviour
         if (combatConfig == null)
             Debug.LogError("Bootstrap: drag the CombatConfig asset into the Combat Config field");
         if (runConfig == null)
-            Debug.LogError("Bootstrap: drag the RunConfig assest into the Run Config field");
+            Debug.LogError("Bootstrap: drag the RunConfig asset into the Run Config field");
         // Start every service here, in order
         var config = new UgsConfigService(economyConfig, combatConfig, runConfig);   // local defaults until Remote Config answers
         Services.Config = config;

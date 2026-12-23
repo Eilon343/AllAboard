@@ -13,6 +13,8 @@ public class EnemyPool : MonoBehaviour
     private void Awake()
     {
         _inUse = new bool[ships.Length];
+        foreach (ShipCombatant ship in ships)
+            ship.gameObject.SetActive(false);   // hidden until its turn
     }
 
     /// <summary>A free ship, revived, at position, its bow at heading (degrees). Null if all are in use.</summary>
@@ -23,6 +25,7 @@ public class EnemyPool : MonoBehaviour
             if (_inUse[i]) continue;
             _inUse[i] = true;
             ShipCombatant ship = ships[i];
+            ship.gameObject.SetActive(true);
             ship.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, 0f, heading));
             ship.Body.position = position;
             ship.Body.rotation = heading;
