@@ -4,7 +4,7 @@ using UnityEngine;
 public sealed class EncounterResultUI : MonoBehaviour
 {
     [SerializeField] private TMP_Text resultText;
-    public void Show(string choice, bool won, int stageReward, int plunderReward)
+    public void Show(string title, bool won, int stageReward, int plunderReward)
     {
         int reward = stageReward + plunderReward;
 
@@ -13,7 +13,7 @@ public sealed class EncounterResultUI : MonoBehaviour
         string resultColor = won ? "#8BDAA0" : "#FF7777";
 
         resultText.text =
-            $"{choice} encounter\n" +
+            $"{title}\n" +
             $"<size=150%><color={resultColor}><b>{result}</b></color></size>\n\n" +
             $"Stage reward: {stageReward}\n" +
             $"Plunder reward: {plunderReward}\n" +

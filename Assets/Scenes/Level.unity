@@ -169,6 +169,7 @@ GameObject:
   - component: {fileID: 102937931}
   - component: {fileID: 102937930}
   - component: {fileID: 102937932}
+  - component: {fileID: 1740026512}
   m_Layer: 5
   m_Name: IMG_ShipWheel_UI
   m_TagString: Untagged
@@ -251,6 +252,20 @@ MonoBehaviour:
   autoCenter: 1
   returnSpeed: 480
   steering: 0
+--- !u!114 &1740026512
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 102937928}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 80753d7728d8f6b41fbc611197af131e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::SteeringHaptics
+  _notchDegrees: 45
+  _minTickSeconds: 0.06
 --- !u!1 &114569184
 GameObject:
   m_ObjectHideFlags: 0
@@ -6795,6 +6810,7 @@ MonoBehaviour:
   resultUI: {fileID: 1223092558}
   playerStats: {fileID: 1883063789}
   boosterChoiceUI: {fileID: 998761983}
+  coinCounter: {fileID: 1338665725}
 --- !u!1 &1979105274
 GameObject:
   m_ObjectHideFlags: 0

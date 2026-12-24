@@ -15,12 +15,15 @@ public class RunManager : MonoBehaviour
     [SerializeField] private EncounterResultUI resultUI;
     [SerializeField] private PlayerRunStats playerStats;
     [SerializeField] private BoosterChoiceUI boosterChoiceUI;
+    [SerializeField] private CoinCounter coinCounter;
 
     public bool HasStarted => combat.HasStarted;
     public bool IsRunOver {  get; private set; }
     public int WaveIndex { get; private set; }
     public int ShipIndex { get; private set; }
     public event Action WaveChanged;
+
+    private int _plunder;   // coins from the finished waves of this run, already saved
 
     private void Start()
     {
@@ -57,8 +60,27 @@ public class RunManager : MonoBehaviour
 
     private void OnFightEnded(bool won)
     {
-        if (won)
-            StartCoroutine(NextShip()); 
+        if (!won) return;
+
+        // Paid the moment the last ship sinks, so quitting or sinking later never takes it back.
+        if (ShipIndex == Services.Config.Run.waves[WaveIndex].ships.Length - 1)
+            PayWave();
+
+        StartCoroutine(NextShip());
+    }
+
+    /// <summary>A finished wave pays plunder for each of its ships. An unfinished wave pays nothing.</summary>
+    private void PayWave()
+    {
+        int coins = Services.Config.Economy.plunderReward * Services.Config.Run.waves[WaveIndex].ships.Length;
+        _plunder += coins;
+        Pay(coins, "wave");
+    }
+
+    private void Pay(int coins, string source)
+    {
+        coinCounter.Add(coins);   // saves on the phone at once
+        Services.Analytics?.CoinsEarned(coins, source);
     }
 
 
@@ -115,8 +137,13 @@ public class RunManager : MonoBehaviour
 
     private void EndRun(bool won)
     {
+        if (IsRunOver) return;   // the bonus is paid once
         IsRunOver = true;
-        resultUI.Show("Run", won, 0, 0);
+
+        int bonus = won ? Services.Config.Economy.coinsPerLevel : 0;   // for finishing the whole run
+        if (won) Pay(bonus, "run_win");
+
+        resultUI.Show(won ? "Run complete" : "Run over", won, bonus, _plunder);
     }
 
     private void OnDestroy()
