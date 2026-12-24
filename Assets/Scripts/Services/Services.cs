@@ -9,4 +9,5 @@ public static class Services
     public static IAnalyticsService Analytics { get; set; }
     public static IReminderService Reminders { get; set; }
     public static IHapticsService Haptics { get; set; }
+    public static IMusicService Music { get; set; }
 }
