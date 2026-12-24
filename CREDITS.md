@@ -49,6 +49,21 @@ then imported into Unity. Used by the Level HUD compass, the enemy health bar an
 | Enemy ship, medium: brig | `Assets/Sprites/Ship/Enemies/Medium/IMG_ENEMY_BRIG.png` |
 | Enemy ship, medium: corsair | `Assets/Sprites/Ship/Enemies/Medium/IMG_ENEMY_CORSAIR.png` |
 | Enemy ship, strong: warship | `Assets/Sprites/Ship/Enemies/Strong/IMG_ENEMY_WARSHIP.png` |
+| Reminder popup panel | `Assets/Sprites/UI/Home/PNL_Reminder.png` |
+| Reminder bell icon | `Assets/Sprites/UI/Home/ICO_Reminder.png` |
+
+The two reminder images (Milestone 8) were generated on a flat green background, which Claude Code removed with a script; `PNL_Settings.png` was the style reference.
+
+Classification: original project-specific, AI-generated artwork.
+
+### Vibration toggle icons
+
+Drawn by Claude (Anthropic) for this project (Milestone 8).
+
+| Asset | Path |
+|---|---|
+| Vibration on | `Assets/Sprites/UI/Icons/ICO_VibrationOn.png` |
+| Vibration off | `Assets/Sprites/UI/Icons/ICO_VibrationOff.png` |
 
 Classification: original project-specific, AI-generated artwork.
 

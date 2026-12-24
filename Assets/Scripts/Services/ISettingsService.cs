@@ -5,10 +5,10 @@
 public interface ISettingsService
 {
     bool SoundOn { get; set; } 
+    bool VibrationOn { get; set; }
     
     
     // Future additions:
-    // bool HapticsOn { get; set; }
     // float SteeringSensitivity { get; set; }
     // bool LeftHandedMode { get; set; }
 }

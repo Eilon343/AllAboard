@@ -9,6 +9,51 @@
 A one-thumb, hybrid-casual sailing game. Players will steer a ship, choose whether to befriend or attack passing vessels, and use rewards to upgrade their ship across short 1–3 minute runs.
 The current build features a playable sailing and encounter loop, Friendly/Aggressive interactions, persistent coin rewards, HP upgrades, reusable UI prefabs, a shared economy configuration and Combat V1. Advanced sailing physics and procedural world generation are planned for future milestones.
 
+## Milestone 8 — When the phone interrupts
+
+### Survives a kill
+
+Play a level and win (155 → 180 coins), swipe the game away, open it again: the coins are still 180.
+
+[Phone recording: survives a kill (29 s)](Assets/Docs/Videos/m8-survives-kill.mp4)
+
+Why it works:
+- **Every change is written to the phone at once.** `PlayerPrefsSaveService` calls `PlayerPrefs.Save()` on every `SetInt`, so coins are saved the moment a fight is won, not when the player leaves.
+- **Leaving pushes to the cloud.** `Bootstrap` pushes the save when the game is paused (`OnApplicationPause`) and when it loses focus (`OnApplicationFocus`), not only on quit.
+- **A push that did not finish is sent again.** `CloudSaveService` keeps the save marked dirty until Cloud Save confirms it, so a game killed mid-upload pushes again on the next start.
+
+### Return reminder
+
+One local notification, 24 hours after the player leaves, moved into 10:00–21:00, and cancelled when the player comes back. We ask with our own popup after the first finished level, and the Android permission dialog appears only after **Yes**. The rule and why: [`DECISIONS.md`](DECISIONS.md) (2026-12-21).
+
+| Our question (after the first level) | The reminder on the phone |
+|---|---|
+| ![Our "Want a reminder?" popup](Assets/Docs/Images/m8-reminder-popup.jpg) | ![The return reminder notification on a Samsung Galaxy](Assets/Docs/Images/m8-reminder-notification.jpg) |
+
+### Haptics
+
+The phone vibrates on three moments of a fight, through Android's own `VibrationEffect` (a native call through `AndroidJavaObject`, behind `IHapticsService`):
+
+| Moment | Feel |
+|---|---|
+| Player hit | short and light, at most one every 0.2 s |
+| Enemy sunk | two rising beats |
+| Player sunk | a long rumble that fades out |
+
+A **Vibration** toggle next to Sound turns it off (saved, on by default). `android.permission.VIBRATE` is added at build time by `AddVibratePermission`, because Unity adds it only for `Handheld.Vibrate`. Development builds have a **Haptics Lab** (HAPTICS button) for tuning the patterns on a phone. Why: [`DECISIONS.md`](DECISIONS.md) (2026-12-23).
+
+Phone test (2026-12-23, Android phone): all three moments vibrate, and with Vibration off nothing vibrates, also after a restart. Fine tuning of the patterns comes later.
+
+### Pause menu
+
+**MENU** in the HUD, or leaving the app during a level, freezes the game (`Time.timeScale = 0`) and opens the pause menu: **RESUME**, **SETTINGS** (the same sound and vibration toggles as Home, one shared prefab) and **QUIT**, which asks first because the fight will be lost. After a win or loss MENU goes straight Home.
+
+Phone test (2026-12-23, Android phone): leaving during a fight and returning shows PAUSED, the enemy is frozen, and RESUME continues the fight.
+
+### Permissions
+
+The final manifest has five permissions, and only the notification one needs the player's approval. What each one is, who added it and why: [`PERMISSIONS.md`](PERMISSIONS.md).
+
 ## Milestone 7 — Measure it, then test it
 
 UGS Analytics in the **development** environment: seven custom events sent from the game, one funnel, and a Game Override on a Remote Config key.

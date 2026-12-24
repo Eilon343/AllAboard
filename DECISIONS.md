@@ -3,6 +3,68 @@
 
 A few decisions we made while putting together the first version of **All Aboard!**. We're keeping this log short and adding to it as we actually make choices.
 
+## 2026-12-23 — Haptics: a native call, three moments, VIBRATE added at build time
+
+**Problem:** Milestone 8 asks for vibration through a native Android call, on at least three moments, with a way to turn it off. Unity's `Handheld.Vibrate` has one fixed buzz with no length or strength. Unity also adds `android.permission.VIBRATE` only when a script calls `Handheld.Vibrate`. A JNI call does not count, so without the permission Android throws a `SecurityException`.
+
+**Options:** for the call: `Handheld.Vibrate` / Android's `Vibrator` with `VibrationEffect` through `AndroidJavaObject`. For the permission: a dummy `Handheld.Vibrate` call that never runs / our own `AndroidManifest.xml` in `Plugins/Android` / a build step that adds the permission to the generated Gradle manifest. For the moments: every hit of both ships / player hit, enemy sunk, player sunk.
+
+**Chose:**
+- **The native call.** `AndroidHapticsService` gets the `vibrator` system service once and plays `VibrationEffect.createWaveform(timings, amplitudes, -1)`. Our minimum is API 29 and `VibrationEffect` exists from API 26, so no fallback. If anything fails, the game goes on without vibration. `DebugHapticsService` writes "Haptics (local)" to the Console in the Editor.
+- **Three moments** (`HapticType`, played by `CombatHaptics`): player hit (short and light, at most one every 0.2 s because one volley lands almost at once), enemy sunk (two rising beats, a reward) and player sunk (a long rumble that fades, a loss). The sinking hit plays only the sinking vibration.
+- **The setting.** `VibrationOn` in `SettingsService` (key `settings.vibrationOn`, on by default). Both services check it before every vibration. The toggle sits next to Sound.
+- **The permission.** `AddVibratePermission` (an `IPostGenerateGradleAndroidProject` step, like `DisableAndroidBackup`) adds VIBRATE to the generated manifest. Player Settings and `Plugins/Android` stay unchanged.
+- **Tuning.** A Haptics Lab (sliders, Editor and development builds only) tunes each pattern on a real phone; the copied values go into `HapticPattern`.
+
+**Why:** the native call lets each moment feel different: a hit is light, a win is a reward, a loss is heavy. Enemy hits do not vibrate, because the player feels what happens to their own ship and a vibration on every cannonball would be noise. The build step makes the permission visible in one small script, needs no dead code, and does not touch a manifest that Unity and the packages also write.
+
+**Status:** built and tested in the Editor (Console lines for each moment, none with Vibration off, the toggle saves). Confirmed on an Android phone (2026-12-23): the three moments vibrate, and nothing vibrates with Vibration off, also after a restart. The pattern values are the first ones; fine tuning comes later.
+
+**AI:** Claude wired the scenes with temporary Editor scripts, checked the scene diffs and wrote this entry. The scripts from our handoff folder were copied unchanged. The choices are mine.
+
+**Who:** Dor.
+
+## 2026-12-23 — Pause menu, quit question and shared settings
+
+**Problem:** coming back to the game during a fight must not cost the player the fight, and the player needs a way to pause, change sound and vibration, and leave a level on purpose. Leaving mid-fight loses the fight, so it should not happen by one accidental tap.
+
+**Options:** for pausing: only when the app leaves the screen / also a MENU button in the HUD. For quitting: a Quit button that goes Home at once / a question first. For settings in the pause menu: none / a copy of the Settings rows / one shared prefab / the whole Settings screen, account included.
+
+**Chose:**
+- **Pause.** `PauseScreenUI` opens the pause screen when the app leaves the screen (`OnApplicationPause`), so it is already there on return, and from `BTN_Menu`. It sets `Time.timeScale` to 0 and resets it on every exit from Level. Every level timer uses game time (`Time.time`, `Time.timeSinceLevelLoad`, `Time.deltaTime`), so reloads, the broadside warning and the enemy's manoeuvres freeze too.
+- **Quit question.** QUIT asks "ARRRRE YOU SURE YOU WANT TO QUIT, PIRATE? This fight will be lost." NO returns to the menu, YES goes Home. After a win or loss MENU goes straight Home, because there is nothing left to lose.
+- **Shared settings.** The sound and vibration rows are one prefab, `PNL_GameSettings`, used by Home's Settings and by the pause menu. Both use the same toggles and the same save keys, so a change in one shows in the other.
+- **Account and developer panels stay out of the pause menu.** Sign-in and log-out go through `AccountTransition`, which swaps the save and works from Home. Doing it mid-fight would change the coins and HP under a running level. The developer panel is information for us, not the player.
+
+**Why:** pausing on the way out is what keeps a phone call from costing a fight. A question costs one tap and protects the player from losing a fight by mistake. One prefab means one place to change the settings rows, so the two screens cannot drift apart.
+
+**Status:** built and tested in the Editor (MENU, SETTINGS, BACK, QUIT, NO, YES, a new level after quitting is not frozen, MENU after a result goes Home, the same values in Home and Pause, Check References clean on both scenes). Confirmed on an Android phone (2026-12-23): leaving during a fight and returning shows PAUSED, the enemy is frozen, and RESUME works.
+
+**AI:** Claude wired the scenes with temporary Editor scripts (deleted after use), checked the scene diffs and wrote this entry. The choices are mine.
+
+**Who:** Dor.
+
+## 2026-12-21 — Return reminder: when we ask, and the reminder rule
+
+**Problem:** Milestone 8 adds a local notification that brings the player back. Since Android 13 a game needs the player's permission to show notifications. If the system dialog appears at launch, before the player knows the game, most players refuse it.
+
+**Options:** for when to ask: at launch / when back on Home after the first finished level / after the first upgrade / after the third level. For the delay: 8 h / 24 h / 48 h. If the player says No: never ask again / ask once more later.
+
+**Chose:**
+- **When we ask.** Our own "Want a reminder?" popup appears when the player is back on Home after their first finished level. The Android permission dialog appears only after the player taps Yes. Never at launch.
+- **If the player says No,** we save the answer and never ask again, and no reminder is scheduled.
+- **When it fires.** One reminder is scheduled when the player leaves the game, 24 hours later. If that time falls outside awake hours (10:00–21:00 on the phone's clock), it moves to the next 10:00.
+- **How often.** At most one reminder is waiting at a time. Coming back to the game cancels it, and leaving again schedules a new one.
+- **Text.** Title: "Ships on the horizon!" Body: "Your crew is ready, Captain. Set sail and claim your plunder."
+
+**Why:** after one finished level the player has seen the game and has a reason to come back, so a Yes means something. Our own question first explains why we ask, and a No to our popup keeps the system dialog unused. One reminder a day, only in awake hours, brings players back without being annoying or waking anyone up.
+
+**Status:** built (`IReminderService`, `ReminderPromptUI`, `ReminderScheduler`, `ReminderRule`). The time rule has edit-mode tests. Tested in Play on the `automated-test` profile, and on a Samsung Galaxy: our popup, then the Android permission dialog, then the notification, with a temporary 2-minute delay for the test.
+
+**AI:** Claude suggested the options and wrote this entry. The choices are mine.
+
+**Who:** Eilon.
+
 ## 2026-12-18 — Combat V2: a fair 1-v-1 fight
 
 **Problem:** in Combat V1 a fight could be won without steering, and the enemy almost never hit. Its broadsides fired with no aim assist at where the player was, the ships were slow (top speed 1.85) and the player's hit circle was wide, so a fight had a "magic path" and nothing to dodge.
