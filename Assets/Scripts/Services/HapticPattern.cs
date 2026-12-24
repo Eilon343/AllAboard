@@ -40,6 +40,21 @@ public sealed class HapticPattern
         new long[] { 250, 150, 150 },
         new[] { 255, 150, 70 });
 
+    // Lighter than PlayerHit, so the hand can tell who was hit.
+    private static readonly HapticPattern EnemyHit = new HapticPattern(
+        new long[] { 25 },
+        new[] { 90 });
+
+    // One notch of the wheel. Barely there, because it repeats all the time.
+    private static readonly HapticPattern SteeringTick = new HapticPattern(
+        new long[] { 15 },
+        new[] { 60 });
+
+    // The wheel cannot turn any further.
+    private static readonly HapticPattern SteeringLimit = new HapticPattern(
+        new long[] { 40 },
+        new[] { 130 });
+
     /// <summary>
     /// Returns the pattern that belongs to a game moment.
     /// </summary>
@@ -55,6 +70,9 @@ public sealed class HapticPattern
         {
             case HapticType.EnemySunk: return EnemySunk;
             case HapticType.PlayerSunk: return PlayerSunk;
+            case HapticType.EnemyHit: return EnemyHit;
+            case HapticType.SteeringTick: return SteeringTick;
+            case HapticType.SteeringLimit: return SteeringLimit;
             default: return PlayerHit;
         }
     }

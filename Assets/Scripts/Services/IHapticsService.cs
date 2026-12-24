@@ -5,7 +5,10 @@ public enum HapticType
 {
     PlayerHit,
     EnemySunk,
-    PlayerSunk
+    PlayerSunk,
+    EnemyHit,
+    SteeringTick,
+    SteeringLimit
 }
 
 /// <summary>

@@ -19,6 +19,7 @@ public sealed class AndroidHapticsService : IHapticsService
     #region Private Fields
 
     private readonly ISettingsService _settings;
+    private readonly HapticGate _gate = new HapticGate();
 
     // Java objects, created once and reused for every vibration.
     private readonly AndroidJavaObject _vibrator;
@@ -69,11 +70,15 @@ public sealed class AndroidHapticsService : IHapticsService
 
     /// <summary>
     /// Plays the pattern of a game moment, unless the player turned vibration off.
-    /// A new vibration replaces one that is still playing.
+    /// A new vibration replaces one that is still playing, unless that one is more important.
     /// </summary>
     public void Play(HapticType type)
     {
         if (!_canVibrate || !_settings.VibrationOn)
+            return;
+
+        // Real time: vibrations also play while the game is paused.
+        if (!_gate.TryEnter(type, Time.realtimeSinceStartup))
             return;
 
         HapticPattern pattern = HapticPattern.For(type);
