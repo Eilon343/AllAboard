@@ -23,6 +23,7 @@ public sealed class HitFlash : MonoBehaviour
         _wait = new WaitForSeconds(flashSeconds);
         _ship = GetComponent<ShipCombatant>();
         _ship.Damaged += OnDamaged;
+        _ship.Revived += OnRevived;
     }
 
     private void OnDamaged(int amount)
@@ -32,6 +33,12 @@ public sealed class HitFlash : MonoBehaviour
 
         if (_flash != null) StopCoroutine(_flash);
         _flash = StartCoroutine(Flash());
+    }
+    private void OnRevived(ShipCombatant ship)
+    {
+        if (_flash != null) StopCoroutine(_flash);
+        _flash = null;
+        _spriteRenderer.color = _baseColor;
     }
 
 

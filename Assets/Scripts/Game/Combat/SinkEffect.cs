@@ -14,26 +14,42 @@ public sealed class SinkEffect : MonoBehaviour
     private ShipCombatant _ship;
     private SpriteRenderer _spriteRenderer;
 
+    //remember the ship to spawn it again
+    private Vector3 _startScale;
+    private Color _startColor;
+    private Coroutine _sink;
+
     private void Awake()
     {
         _ship = GetComponent<ShipCombatant>();
         _spriteRenderer = GetComponent<SpriteRenderer>();
+        _startScale = transform.localScale;
+        _startColor = _spriteRenderer.color;
     }
 
     private void Start()
     {
         _ship.Sunk += OnSunk;
+        _ship.Revived += OnRevived;
     }
 
     private void OnSunk(ShipCombatant ship)
     {
-        StartCoroutine(Sink());
+        _sink = StartCoroutine(Sink());
+    }
+
+    private void OnRevived(ShipCombatant ship)
+    {
+        if (_sink != null) StopCoroutine(_sink);
+        _sink = null;
+        transform.localScale = _startScale;
+        _spriteRenderer.color = _startColor;
     }
 
     private IEnumerator Sink()
     {
-        Vector3 startScale = transform.localScale;
-        Color startColor = _spriteRenderer.color;
+        Vector3 startScale = _startScale;
+        Color startColor = _startColor;
         float t = 0f;
         while (t < sinkSeconds)
         {
@@ -49,6 +65,10 @@ public sealed class SinkEffect : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (_ship != null) _ship.Sunk -= OnSunk;
+        if (_ship != null)
+        {
+            _ship.Sunk -= OnSunk;
+            _ship.Revived -= OnRevived;
+        }
     }
 }
