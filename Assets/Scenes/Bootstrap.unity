@@ -407,6 +407,7 @@ MonoBehaviour:
   economyConfig: {fileID: 11400000, guid: 481c3ab8bd768cd479a12faf3df9f78d, type: 2}
   combatConfig: {fileID: 11400000, guid: 557cda6c23418bd4bab228d30fb74613, type: 2}
   runConfig: {fileID: 11400000, guid: bbf92b88c6de3e74e89df4778f974602, type: 2}
+  musicConfig: {fileID: 11400000, guid: f888d6521bd08ce48b14c4f7d13bf5bf, type: 2}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

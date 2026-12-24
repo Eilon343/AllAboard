@@ -7,6 +7,7 @@ using UnityEngine;
 public sealed class DebugHapticsService : IHapticsService
 {
     private readonly ISettingsService _settings;
+    private readonly HapticGate _gate = new HapticGate();
 
     // The Editor has no motor, so there is nothing to limit.
     public bool HasStrengthControl => true;
@@ -18,7 +19,8 @@ public sealed class DebugHapticsService : IHapticsService
 
     public void Play(HapticType type)
     {
-        if (!_settings.VibrationOn)
+        // The same rule as on the phone, so the Console shows what the player would really feel.
+        if (!_settings.VibrationOn || !_gate.TryEnter(type, Time.realtimeSinceStartup))
             return;
 
         Debug.Log($"Haptics (local): {type}");

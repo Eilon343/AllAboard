@@ -104,6 +104,6 @@ public sealed class EncounterShip : MonoBehaviour
         if (_encounterPanel != null)
             _encounterPanel.SetActive(false);
 
-        _resultUI.Show("Friendly", won, stageReward, 0);
+        _resultUI.Show("Friendly encounter", won, stageReward, 0);
     }
 }

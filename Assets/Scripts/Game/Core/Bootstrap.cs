@@ -14,6 +14,7 @@ public class Bootstrap : MonoBehaviour
     [SerializeField] EconomyConfig economyConfig;
     [SerializeField] CombatConfig combatConfig;
     [SerializeField] RunConfig runConfig;
+    [SerializeField] MusicConfig musicConfig;
 
     // Android runs at 30 fps unless told otherwise. See DECISIONS.md (2026-12-01).
     const int TargetFrameRate = 60;
@@ -70,7 +71,7 @@ public class Bootstrap : MonoBehaviour
         Services.Haptics = Application.platform == RuntimePlatform.Android
             ? new AndroidHapticsService(Services.Settings)
             : new DebugHapticsService(Services.Settings);
-
+        StartMusic();   // after Settings, so a muted game never plays a first note
 
         // ADDED HP system:
         int upgradeLevel = Services.Save.GetInt(
@@ -100,6 +101,21 @@ public class Bootstrap : MonoBehaviour
 #endif
 
         SceneManager.LoadScene("Home"); // only now: the first screen
+    }
+
+    // The player makes the sound, the director chooses the song. Without a config the game stays silent.
+    void StartMusic()
+    {
+        if (musicConfig == null)
+        {
+            Debug.LogWarning("Bootstrap: no Music Config. Run Tools > All Aboard > Set Up Music");
+            return;
+        }
+
+        var player = gameObject.AddComponent<MusicPlayer>();
+        player.Initialize(musicConfig);
+        Services.Music = player;
+        gameObject.AddComponent<MusicDirector>().Initialize(musicConfig);
     }
 
     // Consent, then the analytics service. Runs at start, and again if the game started offline and UGS came up later.

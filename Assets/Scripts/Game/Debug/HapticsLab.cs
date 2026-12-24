@@ -25,7 +25,10 @@ public sealed class HapticsLab : MonoBehaviour
     {
         new[] { 140, 60, 1, 50, 0 },
         new[] { 220, 100, 2, 50, 40 },
-        new[] { 255, 180, 3, 20, -70 }
+        new[] { 255, 180, 3, 20, -70 },
+        new[] { 90, 25, 1, 50, 0 },
+        new[] { 60, 15, 1, 50, 0 },
+        new[] { 130, 40, 1, 50, 0 }
     };
 
     #endregion
@@ -184,18 +187,21 @@ public sealed class HapticsLab : MonoBehaviour
         open.rectTransform.anchorMin = open.rectTransform.anchorMax = new Vector2(0f, 0.6f);
         open.rectTransform.pivot = new Vector2(0f, 0.5f);
 
-        _panel = AddImage(canvasObject.transform, "PNL_HapticsLab", PanelColor, Vector2.zero, new Vector2(960f, 1360f)).gameObject;
+        _panel = AddImage(canvasObject.transform, "PNL_HapticsLab", PanelColor, Vector2.zero, new Vector2(960f, 1500f)).gameObject;
         Transform panel = _panel.transform;
 
         _momentButtons = new[]
         {
-            AddButton(panel, "HIT", new Vector2(-300f, 580f), new Vector2(280f, 120f), () => SelectMoment(HapticType.PlayerHit)),
-            AddButton(panel, "ENEMY SUNK", new Vector2(0f, 580f), new Vector2(280f, 120f), () => SelectMoment(HapticType.EnemySunk)),
-            AddButton(panel, "PLAYER SUNK", new Vector2(300f, 580f), new Vector2(280f, 120f), () => SelectMoment(HapticType.PlayerSunk))
+            AddButton(panel, "HIT", new Vector2(-300f, 670f), new Vector2(280f, 100f), () => SelectMoment(HapticType.PlayerHit)),
+            AddButton(panel, "ENEMY SUNK", new Vector2(0f, 670f), new Vector2(280f, 100f), () => SelectMoment(HapticType.EnemySunk)),
+            AddButton(panel, "PLAYER SUNK", new Vector2(300f, 670f), new Vector2(280f, 100f), () => SelectMoment(HapticType.PlayerSunk)),
+            AddButton(panel, "ENEMY HIT", new Vector2(-300f, 555f), new Vector2(280f, 100f), () => SelectMoment(HapticType.EnemyHit)),
+            AddButton(panel, "WHEEL TICK", new Vector2(0f, 555f), new Vector2(280f, 100f), () => SelectMoment(HapticType.SteeringTick)),
+            AddButton(panel, "WHEEL LIMIT", new Vector2(300f, 555f), new Vector2(280f, 100f), () => SelectMoment(HapticType.SteeringLimit))
         };
 
         _strength = AddSlider(panel, "Strength", 420f, 1, 255);
-        _length = AddSlider(panel, "Length", 300f, 10, 500);
+        _length = AddSlider(panel, "Length", 300f, 5, 500);
         _pulses = AddSlider(panel, "Pulses", 180f, 1, 5);
         _gap = AddSlider(panel, "Gap", 60f, 20, 300);
         _change = AddSlider(panel, "Change", -60f, -90, 90);   // left: fades out, right: builds up

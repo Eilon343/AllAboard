@@ -3,6 +3,22 @@
 
 A few decisions we made while putting together the first version of **All Aboard!**. We're keeping this log short and adding to it as we actually make choices.
 
+## 2026-12-24 — Run rewards: every finished wave pays
+
+**Problem:** since the waves came in, a run paid nothing: the result showed +0 coins, even after winning all five waves.
+
+**Options:** pay everything at the end of the run / pay for every ship that sinks / pay when a wave is finished.
+
+**Chose:** pay when a wave is finished: `plunderReward` for each of its ships, saved at once. Finishing the whole run adds `coinsPerLevel`. With today's numbers (5 and 20) a full run pays 65 coins. No new numbers: both already come from `EconomyConfig` and Remote Config.
+
+**Why:** the player keeps what they earned when they quit or sink later, and an unfinished wave pays nothing. Because the coins are saved when the wave ends, quitting has nothing to pay and cannot pay twice.
+
+**Status:** checked with a small simulation of whole runs. Not yet tested on a phone. The numbers still need Eilon's agreement.
+
+**AI:** Claude wrote the code and this entry. The rule is mine.
+
+**Who:** Dor.
+
 ## 2026-12-23 — Haptics: a native call, three moments, VIBRATE added at build time
 
 **Problem:** Milestone 8 asks for vibration through a native Android call, on at least three moments, with a way to turn it off. Unity's `Handheld.Vibrate` has one fixed buzz with no length or strength. Unity also adds `android.permission.VIBRATE` only when a script calls `Handheld.Vibrate`. A JNI call does not count, so without the permission Android throws a `SecurityException`.

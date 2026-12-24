@@ -22,6 +22,7 @@ public sealed class CombatHaptics : MonoBehaviour
 
     // Game time from which the next hit may vibrate.
     private float _nextHitTime;
+    private float _nextEnemyHitTime;
 
     #endregion
 
@@ -31,6 +32,7 @@ public sealed class CombatHaptics : MonoBehaviour
     {
         _player.Damaged += OnPlayerDamaged;
         _player.Sunk += OnPlayerSunk;
+        _enemy.Damaged += OnEnemyDamaged;
         _enemy.Sunk += OnEnemySunk;
     }
 
@@ -38,6 +40,7 @@ public sealed class CombatHaptics : MonoBehaviour
     {
         _player.Damaged -= OnPlayerDamaged;
         _player.Sunk -= OnPlayerSunk;
+        _enemy.Damaged -= OnEnemyDamaged;
         _enemy.Sunk -= OnEnemySunk;
     }
 
@@ -58,6 +61,19 @@ public sealed class CombatHaptics : MonoBehaviour
         _nextHitTime = Time.time + _hitCooldownSeconds;
 
         Services.Haptics?.Play(HapticType.PlayerHit);
+    }
+
+    /// <summary>
+    /// The player's cannons hit. The same rules as for the player's own ship.
+    /// </summary>
+    private void OnEnemyDamaged(int amount)
+    {
+        if (_enemy.IsSunk || Time.time < _nextEnemyHitTime)
+            return;
+
+        _nextEnemyHitTime = Time.time + _hitCooldownSeconds;
+
+        Services.Haptics?.Play(HapticType.EnemyHit);
     }
 
     private void OnPlayerSunk(ShipCombatant ship)
