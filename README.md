@@ -17,6 +17,17 @@ The current build features a run of five waves with five enemy types, broadside 
 - After a defeat the player can continue once, for 50 coins, from the start of the same wave.
 - Waves, enemies and prices are assets in `Assets/Config`. Why it works this way: [`DECISIONS.md`](DECISIONS.md) (2026-12-25).
 
+## Milestone 9 — A rewarded ad
+
+On the Victory and Defeat screens the player can watch one ad per run to double the coins of that run.
+
+[Phone recording: tap, ad, coins (25 s)](Assets/Docs/Videos/m9-rewarded-ad.mp4). The counter goes from 265 to 285. The ad is one of Google's test ads, and the run was ended with the debug WIN button, which exists only in development builds.
+
+- **Off until ready:** the button works only while an ad is loaded. With no ad loaded it stays grey and cannot be tapped.
+- **Paid only in the reward callback:** not on the tap and not when the ad closes.
+- **The next ad** loads after the last one closes.
+- **One file knows Google:** screens use `IAdsService` (`Services.Ads`). Bootstrap picks `AdMobAdsService` on Android and `DummyAdsService` in the Editor.
+
 ## Milestone 8 — When the phone interrupts
 
 ### Survives a kill
