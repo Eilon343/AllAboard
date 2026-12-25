@@ -90,7 +90,11 @@ public class AdMobAdsService : MonoBehaviour, IAdsService
         _rewarded = ad;
         _expiresAt = DateTime.UtcNow.AddMinutes(AdLifetimeMinutes);
         ad.OnAdFullScreenContentClosed += () => _mainThread.Enqueue(OnAdFinished);
-        ad.OnAdFullScreenContentFailed += adError => _mainThread.Enqueue(OnAdFinished);
+        ad.OnAdFullScreenContentFailed += adError => _mainThread.Enqueue(() =>
+        {
+            Debug.LogWarning($"Ads: rewarded ad did not open: {adError}");
+            OnAdFinished();
+        });
         Debug.Log("Rewarded ad loaded.");
     }
 

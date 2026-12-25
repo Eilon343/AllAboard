@@ -86,6 +86,7 @@ public class Bootstrap : MonoBehaviour
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         gameObject.AddComponent<ShipHealthDebug>();
         gameObject.AddComponent<HapticsLab>();
+        gameObject.AddComponent<RunDebug>();
 #endif
 
         Debug.Log("Bootstrap: services ready");

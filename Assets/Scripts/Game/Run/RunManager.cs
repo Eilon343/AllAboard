@@ -147,6 +147,21 @@ public class RunManager : MonoBehaviour
         });
     }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    // For the debug buttons (RunDebug). Not in release builds.
+    public void DebugWin()
+    {
+        if (IsRunOver) return;
+        StopAllCoroutines();
+        Time.timeScale = 1f;   // the booster cards may be open
+        combat.Ended -= OnFightEnded;   // this enemy pays nothing and brings no next ship
+        if (combat.CurrentState == CombatEncounter.State.Fighting) combat.Enemy.TakeHit(99999);
+        EndRun(true);
+    }
+
+    public void DebugLose() => player.TakeHit(99999);
+#endif
+
     private void EndRun(bool won)
     {
         if (IsRunOver) return;   // the bonus is paid once
