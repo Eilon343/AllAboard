@@ -31,7 +31,11 @@ public sealed class Broadside : MonoBehaviour
         if (_reloadTimer > 0f) _reloadTimer -= Time.deltaTime;
         //2. is the target beside this side and in range?
         CombatConfig combat = Services.Config.Combat;
-        TargetInArc = Target != null && !Target.IsSunk && CombatMath.IsInArc(owner.Body.position, SideNormal, Target.Body.position, combat.broadsideArcDegrees, owner.Stats.cannonRange);        //3. fire when allowed
+        bool isPlayer = owner.Team == Team.Player;
+        float arc = isPlayer ? combat.playerArcDegrees : combat.broadsideArcDegrees;
+        TargetInArc = Target != null && !Target.IsSunk &&
+        CombatMath.IsInArc(owner.Body.position, SideNormal, isPlayer ? PredictedTarget(combat) : Target.Body.position, arc, owner.Stats.cannonRange);
+        //3. fire when allowed
         bool canFire = Firing && TargetInArc && _reloadTimer <= 0f && !owner.IsSunk;
         //thr player fires, no warning
         if (owner.Team == Team.Player)
@@ -64,6 +68,13 @@ public sealed class Broadside : MonoBehaviour
             Warning = false;
             Fire();
         }
+    }
+
+    /// Where the target will be when a ball fired now gets there.
+    private Vector2 PredictedTarget(CombatConfig combat)
+    {
+        float flightTime = Vector2.Distance(owner.Body.position, Target.Body.position) / combat.cannonBallSpeed;
+        return Target.Body.position + Target.Body.linearVelocity * flightTime;
     }
 
     private void Fire()

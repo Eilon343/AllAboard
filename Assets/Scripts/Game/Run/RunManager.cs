@@ -16,6 +16,7 @@ public class RunManager : MonoBehaviour
     [SerializeField] private PlayerRunStats playerStats;
     [SerializeField] private BoosterChoiceUI boosterChoiceUI;
     [SerializeField] private CoinCounter coinCounter;
+    [SerializeField] private CoinFly coinFly;
 
     public bool HasStarted => combat.HasStarted;
     public bool IsRunOver {  get; private set; }
@@ -62,24 +63,20 @@ public class RunManager : MonoBehaviour
     {
         if (!won) return;
 
-        // Paid the moment the last ship sinks, so quitting or sinking later never takes it back.
-        if (ShipIndex == Services.Config.Run.waves[WaveIndex].ships.Length - 1)
-            PayWave();
+        // Paid the moment the ship sinks, so quitting or sinking later never takes it back.
+        int coins = Services.Config.Economy.plunderReward;
+        _plunder += coins;
+        Pay(coins, "ship", combat.Enemy.transform.position);
 
         StartCoroutine(NextShip());
     }
 
-    /// <summary>A finished wave pays plunder for each of its ships. An unfinished wave pays nothing.</summary>
-    private void PayWave()
-    {
-        int coins = Services.Config.Economy.plunderReward * Services.Config.Run.waves[WaveIndex].ships.Length;
-        _plunder += coins;
-        Pay(coins, "wave");
-    }
 
-    private void Pay(int coins, string source)
+
+    private void Pay(int coins, string source, Vector3 from)
     {
-        coinCounter.Add(coins);   // saves on the phone at once
+        coinCounter.AddHidden(coins);   // saves on the phone at once
+        coinFly.Play(from, coins);
         Services.Analytics?.CoinsEarned(coins, source);
     }
 
@@ -141,7 +138,7 @@ public class RunManager : MonoBehaviour
         IsRunOver = true;
 
         int bonus = won ? Services.Config.Economy.coinsPerLevel : 0;   // for finishing the whole run
-        if (won) Pay(bonus, "run_win");
+        if (won) Pay(bonus, "run_win", player.transform.position);
 
         resultUI.Show(won ? "Run complete" : "Run over", won, bonus, _plunder);
     }

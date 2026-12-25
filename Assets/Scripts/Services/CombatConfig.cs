@@ -15,7 +15,8 @@ public class CombatConfig : ScriptableObject
     [Header("Player")]
     public float playerReloadSeconds = 1.5f;
     public int playerCannonDamage = 8;
-    public float aimAssistDegrees = 10f;
+    public float aimAssistDegrees = 20f;
+    public float playerArcDegrees = 20f;
     [Header("Enemy")]
     public float enemyReloadSeconds = 2.2f;
     public int enemyMaxHp = 80;

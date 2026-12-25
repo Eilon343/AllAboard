@@ -21,7 +21,8 @@ MonoBehaviour:
   cannonsPerSide: 2
   playerReloadSeconds: 1.5
   playerCannonDamage: 8
-  aimAssistDegrees: 10
+  aimAssistDegrees: 20
+  playerArcDegrees: 20
   enemyReloadSeconds: 2.2
   enemyMaxHp: 160
   enemyCannonDamage: 5

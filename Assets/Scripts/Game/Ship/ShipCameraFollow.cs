@@ -101,16 +101,24 @@ public sealed class ShipCameraFollow : MonoBehaviour
 
         if (Focus != null)
         {
-            //fight, aim between both ships and zoom out until both fit in the free area
+            //fight: aim between both ships and zoom out until both fit in the free area
             Vector2 a = _target.position;
-            Vector2 b = Focus.position;
-            aim = (a + b) / 2f;
+            Vector2 toEnemy = (Vector2)Focus.position - a;
+            float dx = Mathf.Abs(toEnemy.x) / 2f;
+            float dy = Mathf.Abs(toEnemy.y) / 2f;
 
-            float dx = Mathf.Abs(a.x - b.x);
-            float dy = Mathf.Abs (a.y - b.y);
-            float neededForHeight = (dy / 2f + _combatPadding) / freeShare;
-            float neededForWidth = (dx / 2f + _combatPadding) / _camera.aspect;
-            targetSize = Mathf.Clamp(Mathf.Max(neededForHeight, neededForWidth), _baseSize, _maxCombatSize);
+            float neededForHeight = (dy + _combatPadding) / freeShare;
+            float neededForWidth = (dx + _combatPadding) / _camera.aspect;
+            float fightSize = Mathf.Clamp(Mathf.Max(neededForHeight, neededForWidth), _baseSize, _maxCombatSize);
+
+            //too far to fit both: go back to the player, the compass shows the enemy
+            float maxDx = _maxCombatSize * _camera.aspect - _combatPadding;
+            float maxDy = _maxCombatSize * freeShare - _combatPadding;
+            float fit = Mathf.Max(dx / maxDx, dy / maxDy);      // 1 = both just fit
+            float away = Mathf.InverseLerp(1f, 1.5f, fit);      // 0 = frame both, 1 = only the player
+
+            aim = a + toEnemy / 2f * (1f - away);
+            targetSize = Mathf.Lerp(fightSize, _baseSize, away);
         }
         else
         {
