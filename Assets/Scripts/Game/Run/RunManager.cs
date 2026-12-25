@@ -18,6 +18,10 @@ public class RunManager : MonoBehaviour
     [SerializeField] private CoinCounter coinCounter;
     [SerializeField] private CoinFly coinFly;
 
+    private int _plunder;   // coins from the ships sunk in this run, already saved
+    private bool _adUsed;   // one rewarded ad per run, also after a Continue
+
+
     public bool HasStarted => combat.HasStarted;
     public bool IsRunOver {  get; private set; }
     public bool IsLost { get; private set; }
@@ -26,7 +30,6 @@ public class RunManager : MonoBehaviour
     public int ShipIndex { get; private set; }
     public event Action WaveChanged;
 
-    private int _plunder;   // coins from the ships sunk in this run, already saved
 
     private void Start()
     {
@@ -117,7 +120,7 @@ public class RunManager : MonoBehaviour
         Time.timeScale = 1f;
     }
 
-    /// <summary>Three different boosters, at random.</summary>
+    //>Three different boosters, at random.
     private static BoosterType[] DrawBoosters()
     {
         var all = new List<BoosterType>((BoosterType[])Enum.GetValues(typeof(BoosterType)));
@@ -132,6 +135,18 @@ public class RunManager : MonoBehaviour
         EndRun(false);
     }
 
+    private void OfferAd(int runCoins)
+    {
+        EconomyConfig economy = Services.Config.Economy;
+        int coins = _adUsed ? 0 : runCoins * (economy.adCoinMultiplier - 1);
+        resultUI.OfferAd(coins, () =>
+        {
+            _adUsed = true;
+            Pay(coins, "ad_double", player.transform.position);
+            resultUI.SetCanContinue(coinCounter.Coins >= economy.continuePrice);
+        });
+    }
+
     private void EndRun(bool won)
     {
         if (IsRunOver) return;   // the bonus is paid once
@@ -144,13 +159,15 @@ public class RunManager : MonoBehaviour
         {
             Pay(economy.coinsPerLevel, "run_win", player.transform.position);
             resultUI.ShowVictory(_plunder, economy.coinsPerLevel);
+            OfferAd(_plunder + economy.coinsPerLevel);
             return;
         }
         int price = economy.continuePrice;
         resultUI.ShowDefeat(_plunder, !ContinueUsed, coinCounter.Coins >= price, price, Continue);
+        OfferAd(_plunder);
     }
 
-    /// <summary>Once per run: pay, heal, and play this wave again from its first ship. Boosters stay.</summary>
+    //Once per run: pay, heal, and play this wave again from its first ship. Boosters stay.
     public void Continue()
     {
         int price = Services.Config.Economy.continuePrice;
