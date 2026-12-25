@@ -73,6 +73,8 @@ public class Bootstrap : MonoBehaviour
             : new DebugHapticsService(Services.Settings);
         StartMusic();   // after Settings, so a muted game never plays a first note
 
+        StartAds();
+
         // ADDED HP system:
         int upgradeLevel = Services.Save.GetInt(
             UpgradeButton.LevelKey);
@@ -137,6 +139,16 @@ public class Bootstrap : MonoBehaviour
             Debug.LogWarning($"Bootstrap: analytics consent not set: {ex.GetType().Name}");   // never stops the game
         }
         Services.Analytics = UgsAnalytics.IsReady ? new UgsAnalytics() : new DebugAnalytics();
+    }
+
+    void StartAds()
+    {
+#if UNITY_ANDROID && !UNITY_EDITOR
+    Services.Ads = gameObject.AddComponent<AdMobAdsService>();
+#else
+        Services.Ads = gameObject.AddComponent<DummyAdsService>();
+#endif
+        Services.Ads.Initialize();
     }
 
     private void OnApplicationPause(bool pause)
