@@ -14,9 +14,9 @@ public sealed class CombatEncounter : MonoBehaviour
     [SerializeField] private ShipCameraFollow cameraFollow;
     public enum State { Idle, Fighting, Over }
     public State CurrentState { get; private set; }
-    /// <summary>True once a fight has started in this run; an escape does not reset it.</summary>
+    /// <summary>True once a fight has started in this run.</summary>
     public bool HasStarted { get; private set; }
-    /// <summary>True once this run has a result, from the fight or the Friendly encounter.</summary>
+    /// <summary>The enemy of the current fight, or of the last one.</summary>
     public ShipCombatant Enemy { get; private set; }
 
     public event Action<bool> Ended;

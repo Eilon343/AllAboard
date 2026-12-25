@@ -5,6 +5,7 @@ public class CannonBallPool : MonoBehaviour
 {
     [SerializeField] private CannonBall prefab;
     [SerializeField] private int size = 24;
+    [SerializeField] private AudioSource shotSound;
     private readonly Queue<CannonBall> _pool = new Queue<CannonBall>();
     private void CreateBall()
     {
@@ -41,4 +42,6 @@ public class CannonBallPool : MonoBehaviour
         Get().Launch(transform.position, Vector2.up, Team.Player, combat.playerCannonDamage,
             combat.cannonBallSpeed, combat.cannonRange, this);
     }
+
+    public void PlayShot(float volume) => shotSound.PlayOneShot(shotSound.clip, volume);
 }

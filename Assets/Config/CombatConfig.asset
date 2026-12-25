@@ -12,9 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dd882167538b4464cbf9541f5e6e1a16, type: 3}
   m_Name: CombatConfig
   m_EditorClassIdentifier: Services::CombatConfig
-  engageRange: 9
-  disengageRange: 14
-  escapeSeconds: 5
   cannonRange: 8
   cannonBallSpeed: 14
   broadsideArcDegrees: 35
@@ -23,11 +20,7 @@ MonoBehaviour:
   playerCannonDamage: 8
   aimAssistDegrees: 20
   playerArcDegrees: 20
-  enemyReloadSeconds: 2.2
   enemyMaxHp: 160
-  enemyCannonDamage: 5
-  enemyAimAssistDegrees: 25
-  enemyTelegraphSeconds: 0.6
   manoeuvreMinSeconds: 3
   manoeuvreMaxSeconds: 6
   orbitMinDistance: 4

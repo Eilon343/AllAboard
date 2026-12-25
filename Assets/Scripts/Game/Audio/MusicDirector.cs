@@ -16,7 +16,6 @@ public sealed class MusicDirector : MonoBehaviour
     private CombatEncounter _combat;
 
     private bool _isHome;
-    private bool _lost;
     private float _battleUntil;   // unscaled time until which the battle music stays
 
     #endregion
@@ -45,18 +44,7 @@ public sealed class MusicDirector : MonoBehaviour
         _isHome = scene.name == "Home";
         _run = FindAnyObjectByType<RunManager>();
         _combat = FindAnyObjectByType<CombatEncounter>();
-        _lost = false;
         _battleUntil = 0f;
-
-        // The old CombatEncounter was destroyed with its scene, so there is nothing to unsubscribe from.
-        if (_combat != null)
-            _combat.Ended += OnFightEnded;
-    }
-
-    private void OnFightEnded(bool won)
-    {
-        if (!won)
-            _lost = true;
     }
 
     #endregion
@@ -77,7 +65,7 @@ public sealed class MusicDirector : MonoBehaviour
         if (_run == null || _combat == null)
             return MusicTrack.None;   // Bootstrap, or a test scene
 
-        if (_lost)
+        if (_run.IsLost)
             return MusicTrack.Defeat;
 
         if (_combat.CurrentState == CombatEncounter.State.Fighting)

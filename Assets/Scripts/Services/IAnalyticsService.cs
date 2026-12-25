@@ -9,4 +9,5 @@ public interface IAnalyticsService
     void LevelQuit(int timeSec, bool hadEncounter);
     void ConfigAssigned(string assignmentId, int coinsPerLevel);
     void Flush();   // upload what is waiting now, instead of at the next automatic upload
+    void RunEnded(bool won, int wave, int timeSec, bool continueUsed);
 }

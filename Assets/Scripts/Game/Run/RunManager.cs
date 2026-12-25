@@ -12,7 +12,7 @@ public class RunManager : MonoBehaviour
     [SerializeField] private ShipCombatant player;
     [SerializeField] private CombatEncounter combat;
     [SerializeField] private EnemyPool pool;
-    [SerializeField] private EncounterResultUI resultUI;
+    [SerializeField] private RunResultUI resultUI;
     [SerializeField] private PlayerRunStats playerStats;
     [SerializeField] private BoosterChoiceUI boosterChoiceUI;
     [SerializeField] private CoinCounter coinCounter;
@@ -20,11 +20,13 @@ public class RunManager : MonoBehaviour
 
     public bool HasStarted => combat.HasStarted;
     public bool IsRunOver {  get; private set; }
+    public bool IsLost { get; private set; }
+    public bool ContinueUsed { get; private set; }
     public int WaveIndex { get; private set; }
     public int ShipIndex { get; private set; }
     public event Action WaveChanged;
 
-    private int _plunder;   // coins from the finished waves of this run, already saved
+    private int _plunder;   // coins from the ships sunk in this run, already saved
 
     private void Start()
     {
@@ -70,8 +72,6 @@ public class RunManager : MonoBehaviour
 
         StartCoroutine(NextShip());
     }
-
-
 
     private void Pay(int coins, string source, Vector3 from)
     {
@@ -136,11 +136,32 @@ public class RunManager : MonoBehaviour
     {
         if (IsRunOver) return;   // the bonus is paid once
         IsRunOver = true;
+        IsLost = !won;
+        Services.Analytics?.RunEnded(won, WaveIndex + 1, (int)Time.timeSinceLevelLoad, ContinueUsed);
 
-        int bonus = won ? Services.Config.Economy.coinsPerLevel : 0;   // for finishing the whole run
-        if (won) Pay(bonus, "run_win", player.transform.position);
+        EconomyConfig economy = Services.Config.Economy;
+        if (won)
+        {
+            Pay(economy.coinsPerLevel, "run_win", player.transform.position);
+            resultUI.ShowVictory(_plunder, economy.coinsPerLevel);
+            return;
+        }
+        int price = economy.continuePrice;
+        resultUI.ShowDefeat(_plunder, !ContinueUsed, coinCounter.Coins >= price, price, Continue);
+    }
 
-        resultUI.Show(won ? "Run complete" : "Run over", won, bonus, _plunder);
+    /// <summary>Once per run: pay, heal, and play this wave again from its first ship. Boosters stay.</summary>
+    public void Continue()
+    {
+        int price = Services.Config.Economy.continuePrice;
+        if (!IsLost || ContinueUsed || coinCounter.Coins < price) return;
+        ContinueUsed = true;
+        IsRunOver = false;
+        IsLost = false;
+        coinCounter.Add(-price);
+        player.Revive();
+        pool.Release(combat.Enemy);
+        StartWave(WaveIndex);
     }
 
     private void OnDestroy()

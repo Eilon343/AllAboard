@@ -8,6 +8,7 @@ public static class AnalyticsEventNames
     public const string UpgradeBought = "upgrade_bought";
     public const string LevelQuit = "level_quit";
     public const string ConfigAssigned = "config_assigned";
+    public const string RunEnded = "run_ended";
 }
 
 public class LevelStartedEvent : Unity.Services.Analytics.Event
@@ -60,4 +61,13 @@ public class ConfigAssignedEvent : Unity.Services.Analytics.Event
     public ConfigAssignedEvent() : base(AnalyticsEventNames.ConfigAssigned) { }
     public string AssignmentId { set => SetParameter("assignment_id", value); }
     public int CoinsPerLevel { set => SetParameter("coins_per_level", value); }
+}
+
+public class RunEndedEvent : Unity.Services.Analytics.Event
+{
+    public RunEndedEvent() : base(AnalyticsEventNames.RunEnded) { }
+    public bool Won { set => SetParameter("won", value); }
+    public int Wave { set => SetParameter("wave", value); }
+    public int TimeSec { set => SetParameter("time_sec", value); }
+    public bool ContinueUsed { set => SetParameter("continue_used", value); }
 }

@@ -104,6 +104,7 @@ public sealed class Broadside : MonoBehaviour
 
             cannonBallPool.Get().Launch(muzzle, direction, owner.Team, damage,
                 combat.cannonBallSpeed, stats.cannonRange, cannonBallPool);
+            cannonBallPool.PlayShot(isPlayer ? 0.5f : 0.3f);
 
             yield return _wait;   // short gap before the next cannon
         }
