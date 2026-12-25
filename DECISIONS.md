@@ -3,7 +3,32 @@
 
 A few decisions we made while putting together the first version of **All Aboard!**. We're keeping this log short and adding to it as we actually make choices.
 
+## 2026-12-25 — The run: five waves, coins for every ship, one Continue
+
+**Problem:** a level was one fight against one ship. We wanted a run of a few minutes with fight after fight and a ship that gets stronger, a reason to keep going after a defeat, and coins the player notices.
+
+**Options:** for the fights: one ship with more HP / several ships at once / waves with one ship at a time. For coins: at the end of the run / per finished wave / per sunk ship. For a defeat: back to Home / Continue for coins. For permanent damage and reload upgrades: now / later, as part of a bigger system.
+
+**Chose:**
+- **Waves.** Five waves, nine ships, one at a time, the last one a Warship. The enemy appears outside the view, ahead of the player, and hunts. There is no escape. Waves and enemy types are assets (`RunConfig`, `EnemyType`), so a new wave needs no code.
+- **Boosters.** Between waves the game stops and offers three different cards out of Repair, Damage, Reload, Speed and Range. They last for this run and add up.
+- **Coins per ship.** Every sunk ship pays `plunderReward` (5) at once and winning the run adds `coinsPerLevel` (20): 65 for a full run. This replaces the per-wave pay of 2026-12-24; the numbers stay. The coins fly from the ship to the counter.
+- **Continue.** Once per run, for `continuePrice` (50): full HP, the same wave from its first ship, boosters kept. The repeated ships pay again, but that is at most 10 coins, less than the price.
+- **HP** carries over between waves and is full at the start of every run.
+- **Aim and camera.** The player's broadside fires only when the aimed shot can hit, and the camera stays on the player when the two ships do not fit on screen.
+- **Permanent damage and reload upgrades are postponed.** They will be designed later as one bigger, more organized system.
+
+**Why:** one enemy at a time is readable on a small screen and keeps the dodging fair. Paying per ship rewards every win at the moment it happens, and it is saved at once, so quitting or sinking never takes it back. Only one Continue means a run still ends.
+
+**Status:** tested in the Editor with the Unity CLI (waves, boosters, coins, Continue, both ships sinking together, music). Not yet tested on a phone. The Analytics Lab still expects one enemy per level and has to be updated.
+
+**AI:** Claude laid out the options, wrote the plan and the tests, explained the code, edited some of the scripts and the Level UI, and wrote this entry. I typed most of the code and did most of the wiring. The choices are mine.
+
+**Who:** Eilon. Dor chose the coin numbers.
+
 ## 2026-12-24 — Run rewards: every finished wave pays
+
+**Changed on 2026-12-25:** coins are now paid for every sunk ship, not for every finished wave. The numbers are the same.
 
 **Problem:** since the waves came in, a run paid nothing: the result showed +0 coins, even after winning all five waves.
 

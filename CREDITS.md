@@ -86,6 +86,7 @@ Classification: original project-specific, AI-generated music.
 | Moment | Sound | Path | Source | License |
 |---|---|---|---|---|
 | A coin reaches the counter | Coin clink ("Clink #4") | `Assets/Audio/SFX/Coins/Coin_Gather.wav` | [CreatorAssets - Coin Sound Effects](https://creatorassets.com/audio/coins-clink/) | CC0 1.0, public domain ([terms](https://creatorassets.com/legal)). No attribution required. The quiet first 0.13 s was cut. |
+| A cannon fires | Single cannon shot | `Assets/Audio/SFX/Ship/Cannon/Single_cannon_shot.wav` | ElevenLabs sound effects, added by Eilon; cut to 1.2 s with a fade-out | [ElevenLabs terms](https://elevenlabs.io/sound-effects-terms). Commercial use depends on the account plan (to confirm), and the raw file may not be shared on its own. |
 
 ## Fonts and bundled resources
 

@@ -6,8 +6,16 @@
 
 ## The game
 
-A one-thumb, hybrid-casual sailing game. Players will steer a ship, choose whether to befriend or attack passing vessels, and use rewards to upgrade their ship across short 1–3 minute runs.
-The current build features a playable sailing and encounter loop, Friendly/Aggressive interactions, persistent coin rewards, HP upgrades, reusable UI prefabs, a shared economy configuration and Combat V1. Advanced sailing physics and procedural world generation are planned for future milestones.
+A one-thumb, hybrid-casual sailing game. Players steer a ship through a short run of enemy waves, pick a booster between waves, and use the coins to upgrade their ship between runs.
+The current build features a run of five waves with five enemy types, broadside combat, boosters, coins for every sunk ship, one Continue per run, HP upgrades, music and vibration. Advanced sailing physics and procedural world generation are planned for future milestones.
+
+## The run
+
+- Five waves, nine enemy ships, one at a time. The last one is a Warship.
+- After each wave the player picks one of three boosters: Repair, Damage, Reload, Speed or Range.
+- Every sunk ship pays 5 coins at once, and winning the run adds 20.
+- After a defeat the player can continue once, for 50 coins, from the start of the same wave.
+- Waves, enemies and prices are assets in `Assets/Config`. Why it works this way: [`DECISIONS.md`](DECISIONS.md) (2026-12-25).
 
 ## Milestone 8 — When the phone interrupts
 
