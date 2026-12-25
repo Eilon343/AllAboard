@@ -3,6 +3,28 @@
 
 A few decisions we made while putting together the first version of **All Aboard!**. We're keeping this log short and adding to it as we actually make choices.
 
+## 2026-12-25 — The rewarded ad: double the coins of the run
+
+**Problem:** Milestone 9 asks for one rewarded ad that pays coins. The player should choose it, and it must not get in the way of a run that lasts one to three minutes.
+
+**Options:** double the coins after a run / watch an ad for a Continue / an ad on Home for a fixed number of coins.
+
+**Chose:**
+- **Where.** A "Watch ad" button on the result screen, after Victory and after Defeat. The button says how many coins it adds.
+- **How much.** The coins of the run once more: `adCoinMultiplier` (2) in `EconomyConfig`. A full run pays 65, and 130 with the ad.
+- **Once per run,** also when the player continues and the run ends again. A run that earned nothing offers no ad.
+- **When it pays.** Only in Google's reward callback, never on the tap. The button is off until an ad is ready.
+- **One door to Google.** `IAdsService`, with `AdMobAdsService` on Android and `DummyAdsService` in the Editor. Google's test IDs only.
+- **The reminder's permission stays.** Google's SDK removes `RECEIVE_BOOT_COMPLETED` from the merged manifest, so our build script adds it back.
+
+**Why:** the run is over, so the ad interrupts nothing, and the player knows exactly what they get. The reward grows with how well they played. Continue already costs 50 coins, and a free one for an ad would take away the main reason to save coins during a run. After a defeat the extra coins can even pay for that Continue.
+
+**Status:** tested in the Editor with the dummy ad, and on an Android phone with Google's test ad: it opens, pays once, and the next ad loads. Not tested yet: closing the ad early, airplane mode, and the reminder after a phone restart. Before a store release we need a consent screen and our own AdMob IDs.
+
+**AI:** Claude presented the common ways to do it, wrote the tests and the debug WIN and LOSE buttons, and wrote this entry. We wrote the code, chose what to do, and tested it ourselves on a phone.
+
+**Who:** Eilon and Dor, together.
+
 ## 2026-12-25 — The run: five waves, coins for every ship, one Continue
 
 **Problem:** a level was one fight against one ship. We wanted a run of a few minutes with fight after fight and a ship that gets stronger, a reason to keep going after a defeat, and coins the player notices.

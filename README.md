@@ -28,6 +28,8 @@ On the Victory and Defeat screens the player can watch one ad per run to double 
 - **The next ad** loads after the last one closes.
 - **One file knows Google:** screens use `IAdsService` (`Services.Ads`). Bootstrap picks `AdMobAdsService` on Android and `DummyAdsService` in the Editor.
 
+How we installed it and what the docs did not say: [`INTEGRATION.md`](INTEGRATION.md). Why the ad sits there: [`DECISIONS.md`](DECISIONS.md) (2026-12-25). What the SDK added to the manifest: [`PERMISSIONS.md`](PERMISSIONS.md).
+
 ## Milestone 8 — When the phone interrupts
 
 ### Survives a kill
@@ -71,7 +73,7 @@ Phone test (2026-12-23, Android phone): leaving during a fight and returning sho
 
 ### Permissions
 
-The final manifest has five permissions, and only the notification one needs the player's approval. What each one is, who added it and why: [`PERMISSIONS.md`](PERMISSIONS.md).
+In Milestone 8 the final manifest had five permissions; the ads of Milestone 9 added seven more. Only the notification one needs the player's approval. What each one is, who added it and why: [`PERMISSIONS.md`](PERMISSIONS.md).
 
 ## Milestone 7 — Measure it, then test it
 
@@ -80,6 +82,7 @@ UGS Analytics in the **development** environment: seven custom events sent from 
 - **Event plan:** [`EVENTS.md`](EVENTS.md) lists every event with its parameters and types, the question it answers, and the funnel.
 - **Consent and wrapper:** Bootstrap sets analytics consent right after UGS initializes: Granted in the Editor and development builds only, so a release build sends nothing until there is a consent screen. Analytics sits behind `IAnalyticsService` (`Services.Analytics`), with `UgsAnalytics` for UGS and `DebugAnalytics` as a log-only fallback when UGS did not start. Screens never call the Analytics SDK directly.
 - **Events recorded:** `level_started`, `encounter_started`, `encounter_completed`, `coins_earned`, `upgrade_bought`, `level_quit` and `config_assigned`. All seven are defined and enabled in Event Manager (`development`) and arrive as valid events.
+- **Added since then:** `run_ended`, sent when the Victory or Defeat screen shows, with `won`, `wave`, `time_sec` and `continue_used`. `coins_earned` also has a new `source`, `ad_double`, for the coins of a watched ad.
 - **Game Override:** "Coins per level 20 vs 40" on the Remote Config key `coins_per_level`. Half of all players get 40 instead of the default 20. After a fresh Remote Config fetch, the game sends `config_assigned` with the `assignmentId` and the value the player received.
 - **Decision:** the override's hypothesis, goal number and guard number are in [`DECISIONS.md`](DECISIONS.md) (2026-12-16).
 

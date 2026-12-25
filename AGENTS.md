@@ -9,7 +9,7 @@ booster between waves, and spends the coins on ship upgrades between runs.
 Built so far: Home and Level screens, a small services architecture, wheel steering, an endless ocean,
 HP upgrades, Combat V2 (broadside auto-fire against an enemy that aims, warns before each volley and
 manoeuvres), the run (waves, enemy types, boosters, coins for every sunk ship, Victory / Defeat and one
-Continue), vibration, a pause menu and music. There is no escape from a fight. Every encounter is a
+Continue), vibration, a pause menu, music and one rewarded ad (Google test ads). There is no escape from a fight. Every encounter is a
 fight: the Friendly popup is kept off. Permanent damage and reload upgrades are postponed.
 Sailing physics, modular ship parts, more encounter types and most sound effects are planned, not built.
 
@@ -35,7 +35,8 @@ Sailing physics, modular ship parts, more encounter types and most sound effects
   6. `Services.Settings = new SettingsService(Services.Save)`, then `Services.Reminders`
      (`AndroidReminderService` on a phone, `DebugReminderService` elsewhere) and `ReminderScheduler`,
      then `Services.Haptics` (`AndroidHapticsService` on a phone, `DebugHapticsService` elsewhere),
-     then `Services.Music` (`MusicPlayer`) and `MusicDirector`
+     then `Services.Music` (`MusicPlayer`) and `MusicDirector`,
+     then `Services.Ads` (`AdMobAdsService` on Android, `DummyAdsService` in the Editor)
   7. `Services.PlayerHealth = new ShipHealth(maxHp)` (max HP from the saved upgrade level and the final config)
   8. load Home
   `Bootstrap.SyncAsync()` runs at checkpoints (back to Home, back from the background): push when signed in,
@@ -67,10 +68,15 @@ Sailing physics, modular ship parts, more encounter types and most sound effects
     `Vibrator` and `VibrationEffect.createWaveform` through `AndroidJavaObject`) or `DebugHapticsService`
     (log only, "Haptics (local)"). Both do nothing when `VibrationOn` is off. `HapticPattern` holds the
     timings and strengths of each moment. `Assets/Editor/AddVibratePermission.cs` adds
-    `android.permission.VIBRATE` to the Gradle manifest at build time (Player Settings unchanged).
+    `android.permission.VIBRATE` to the Gradle manifest at build time (Player Settings unchanged), and
+    `RECEIVE_BOOT_COMPLETED`, which the ad SDK removes and the reminder needs.
   - `IMusicService` (`Services.Music`, `Play(MusicTrack)`) → `MusicPlayer`: crossfades between songs. Songs, volume
     and fade times live in `Assets/Config/MusicConfig.asset`. `MusicDirector` (`Game/Audio`, on Bootstrap)
     chooses the track from the scene, the fight and `RunManager.IsLost`.
+  - `IAdsService` (`Services.Ads`: `IsRewardedReady`, `ShowRewarded(onReward)`) → `AdMobAdsService` (Google Mobile Ads
+    11.8.0) or `DummyAdsService` (Editor). `AdMobAdsService` is the only file with a Google `using`. Google calls back on
+    a background thread, so it queues the work for `Update`. Coins are paid only in `onReward`. **Test IDs only**, never a
+    real AdMob ID. Setup and pitfalls: `INTEGRATION.md`.
   - `ShipHealth` (`Services.PlayerHealth`): the player's HP, kept across scenes.
   - `Services`: the static class where every script finds them.
 - **Combat V2** (`Assets/Scripts/Game/Combat`): `CombatEncounter` in Level runs one fight
@@ -92,7 +98,8 @@ Sailing physics, modular ship parts, more encounter types and most sound effects
   player's ship) holds the boosters of this run on top of `CombatConfig`. Every sunk ship pays
   `plunderReward` at once, winning the run adds `coinsPerLevel`; `CoinFly` shows the coins flying to the
   counter. `RunResultUI` shows Victory or Defeat; `Continue()`, once per run for `continuePrice`, heals and
-  repeats the wave. HP carries over between waves and is full at the start of a run.
+  repeats the wave. Its "Watch ad" button (`OfferAd`) pays the coins of the run again, once per run
+  (`adCoinMultiplier`). HP carries over between waves and is full at the start of a run.
   Decision: `DECISIONS.md` (2026-12-25).
 - **Screens use `Services`, never `PlayerPrefs`.**
   - `CoinCounter` (Home and Level) adds and shows coins through `Services.Save` (key `coins`).
@@ -121,6 +128,8 @@ Sailing physics, modular ship parts, more encounter types and most sound effects
 - **Haptics Lab** (`Assets/Scripts/Game/Debug/HapticsLab.cs`, added by Bootstrap in the Editor and development
   builds only): a HAPTICS button opens sliders to tune each vibration on a phone; COPY gives the values for
   `HapticPattern`. Tuning lives in memory only, and the whole file is compiled out of release builds.
+- **Run Debug** (`Assets/Scripts/Game/Debug/RunDebug.cs`, same rule): WIN and LOSE buttons in Level that end the run.
+  Their analytics events are real.
 - **Screen fit:** each screen has `SafeAreaFitter` on its main panel only, never on the Canvas.
   Buttons are at least 140×140.
 - Diagram: `Assets/Docs/Images/architecture.png`, shown in the README.
