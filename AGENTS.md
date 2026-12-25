@@ -4,15 +4,14 @@ AI tools read this file before working on the repo. Keep it short, true and up t
 
 ## The game
 All Aboard! is a hybrid-casual ship game for Android: portrait, one thumb, 1–3 minute runs.
-The player steers a ship, meets passing vessels and fights them, then spends rewards on ship
-upgrades between runs.
-Built so far: Home and Level screens, a small services architecture, wheel steering, an endless
-ocean, HP upgrades, and Combat V2 (broadside auto-fire against one enemy ship per level that aims,
-warns before each volley and manoeuvres; sink it, or escape by staying out of range), with a HUD
-compass and hit feedback. Every encounter is a fight: the Friendly/Aggressive toggle is removed and
-the Friendly popup is kept off. Milestone 8 added vibration on three combat moments (with a Vibration
-toggle) and a pause menu with settings and a quit question. Sailing physics, modular ship parts, more
-encounter types and audio are planned, not built.
+The player steers a ship through a run of five waves, fights the enemy ships one at a time, picks a
+booster between waves, and spends the coins on ship upgrades between runs.
+Built so far: Home and Level screens, a small services architecture, wheel steering, an endless ocean,
+HP upgrades, Combat V2 (broadside auto-fire against an enemy that aims, warns before each volley and
+manoeuvres), the run (waves, enemy types, boosters, coins for every sunk ship, Victory / Defeat and one
+Continue), vibration, a pause menu and music. There is no escape from a fight. Every encounter is a
+fight: the Friendly popup is kept off. Permanent damage and reload upgrades are postponed.
+Sailing physics, modular ship parts, more encounter types and most sound effects are planned, not built.
 
 ## Tech
 - Unity 6000.6.7f1, C#, URP 2D
@@ -25,7 +24,7 @@ encounter types and audio are planned, not built.
 - **Scenes:** Bootstrap (scene 0, no UI) → Home (scene 1) ⇄ Level (scene 2).
   Bootstrap is first in the Scene List and runs once; after that only Home and Level load.
 - **Init order** (`Assets/Scripts/Game/Core/Bootstrap.cs`): `Awake` calls `DontDestroyOnLoad`, then the async `Start`:
-  1. `Services.Config = new UgsConfigService(economyConfig, combatConfig)` (local defaults: the assets
+  1. `Services.Config = new UgsConfigService(economyConfig, combatConfig, runConfig)` (local defaults: the assets
      from Bootstrap's fields in the Bootstrap scene)
   2. `Services.Auth = new UgsAuthService()`, `await StartAsync()` (UGS `development`, anonymous or cached session)
   3. `StartAnalytics()`: consent (granted in the Editor and development builds only), then
@@ -35,7 +34,8 @@ encounter types and audio are planned, not built.
      if the config is Remote
   6. `Services.Settings = new SettingsService(Services.Save)`, then `Services.Reminders`
      (`AndroidReminderService` on a phone, `DebugReminderService` elsewhere) and `ReminderScheduler`,
-     then `Services.Haptics` (`AndroidHapticsService` on a phone, `DebugHapticsService` elsewhere)
+     then `Services.Haptics` (`AndroidHapticsService` on a phone, `DebugHapticsService` elsewhere),
+     then `Services.Music` (`MusicPlayer`) and `MusicDirector`
   7. `Services.PlayerHealth = new ShipHealth(maxHp)` (max HP from the saved upgrade level and the final config)
   8. load Home
   `Bootstrap.SyncAsync()` runs at checkpoints (back to Home, back from the background): push when signed in,
@@ -54,7 +54,9 @@ encounter types and audio are planned, not built.
     ScriptableObject with every economy number (rewards, prices, upgrade curve, `UpgradeCost(level)`).
     Values live in `Assets/Config/EconomyConfig.asset` and match our economy sheet (linked in the README).
     It also hands out `CombatConfig` (`Assets/Config/CombatConfig.asset`): every combat tuning number
-    (ranges, reload, damage, enemy HP, aim assist).
+    (range, player reload and damage, aim assist, firing arcs, enemy manoeuvres), and `RunConfig`
+    (`Assets/Config/RunConfig.asset`): the waves, spawning, pauses and booster sizes. Each enemy's own numbers
+    (HP, damage, reload, aim, warning, speed, sprite) are an `EnemyType` asset in `Assets/Config/Enemies`.
   - `IAnalyticsService` → `UgsAnalytics` (UGS Analytics) or `DebugAnalytics` (log only): one method per
     event in `EVENTS.md`. Nobody else calls the Analytics SDK. Names and types must match Event Manager.
   - `IReminderService` (`Services.Reminders`) → `AndroidReminderService` (Mobile Notifications package)
@@ -66,23 +68,34 @@ encounter types and audio are planned, not built.
     (log only, "Haptics (local)"). Both do nothing when `VibrationOn` is off. `HapticPattern` holds the
     timings and strengths of each moment. `Assets/Editor/AddVibratePermission.cs` adds
     `android.permission.VIBRATE` to the Gradle manifest at build time (Player Settings unchanged).
+  - `IMusicService` (`Services.Music`, `Play(MusicTrack)`) → `MusicPlayer`: crossfades between songs. Songs, volume
+    and fade times live in `Assets/Config/MusicConfig.asset`. `MusicDirector` (`Game/Audio`, on Bootstrap)
+    chooses the track from the scene, the fight and `RunManager.IsLost`.
   - `ShipHealth` (`Services.PlayerHealth`): the player's HP, kept across scenes.
   - `Services`: the static class where every script finds them.
-- **Combat V2** (`Assets/Scripts/Game/Combat`): `CombatEncounter` in Level runs the fight
-  (Idle → Fighting → OutOfRange → Over) and starts it when the player comes in range.
+- **Combat V2** (`Assets/Scripts/Game/Combat`): `CombatEncounter` in Level runs one fight
+  (Idle → Fighting → Over). `RunManager` starts it with `Begin(enemy)` and hears the result through `Ended`.
   `ShipCombatant` sits on both ships, a `Broadside` per side auto-fires when the target is beside it
-  and in range, `CannonBall`s are pooled, and `EnemyPilot` steers the enemy through Orbit / Cross /
+  and in range (the player's only when the aimed shot can hit: `playerArcDegrees`), `CannonBall`s are pooled, and `EnemyPilot` steers the enemy through Orbit / Cross /
   Pull back manoeuvres (`Assets/Prefabs/Combat/EncounterShip.prefab`). Enemy broadsides lock their
   aim and blink (`BroadsideWarning`) before firing. `ShipCombatant.Damaged` reports each hit;
   `HitFlash`, `DamageNumbers` (pooled by `DamageNumberPool`) and `ShakeOnHit` listen to it.
-  `EncounterShip` keeps the Friendly popup behind `_friendly` (off). `EncounterResultUI` shows
-  every result. `ShipCameraFollow` frames the free area between the HUD and the wheel: `Focus`
-  zooms out to keep both ships on screen in a fight, and is cleared while escaping; `Shake` adds
+  `EncounterShip` keeps the Friendly popup and its `EncounterResultUI` behind `_friendly` (off).
+  `ShipCameraFollow` frames the free area between the HUD and the wheel: `Focus`
+  zooms out to keep both ships on screen in a fight, and stays on the player when both do not fit; `Shake` adds
   a short shake on top. `CompassUI` (HUD) points at the nearest `CompassTarget`.
-  `CombatHaptics` (on `Scripts/Combat`) vibrates on player hit (0.2 s cooldown), enemy sunk and player sunk.
+  `CombatHaptics` (on `Scripts/Combat`) vibrates on hits (0.2 s cooldown) and when a ship sinks.
   Decisions: `DECISIONS.md` (V1 2026-12-05, V2 2026-12-18).
+- **The run** (`Assets/Scripts/Game/Run`): `RunManager` is the Level's game manager. It takes enemies from
+  `EnemyPool` (one pooled ship, dressed from an `EnemyType`), sends each wave's ships one at a time, shows
+  the cards between waves (`BoosterChoiceUI`, game stopped) and ends the run. `PlayerRunStats` (on the
+  player's ship) holds the boosters of this run on top of `CombatConfig`. Every sunk ship pays
+  `plunderReward` at once, winning the run adds `coinsPerLevel`; `CoinFly` shows the coins flying to the
+  counter. `RunResultUI` shows Victory or Defeat; `Continue()`, once per run for `continuePrice`, heals and
+  repeats the wave. HP carries over between waves and is full at the start of a run.
+  Decision: `DECISIONS.md` (2026-12-25).
 - **Screens use `Services`, never `PlayerPrefs`.**
-  - `CoinCounter` (Home) adds and shows coins through `Services.Save` (key `coins`).
+  - `CoinCounter` (Home and Level) adds and shows coins through `Services.Save` (key `coins`).
   - `SoundToggleUI` (`Assets/Scripts/Game/UI`) on the reusable prefab
     `Assets/Prefabs/UI/SoundToggle.prefab` reads and sets `Services.Settings.SoundOn` and swaps the
     sound on/off sprite (`Assets/Sprites/UI/SoundToggle`).
@@ -99,7 +112,8 @@ encounter types and audio are planned, not built.
 - **Editor only** (`Assets/Editor/PlayFromBootstrap.cs`): Tools ▸ Play From Bootstrap makes Play
   start in Bootstrap, then return to the scene you were editing. Not in builds.
 - **Analytics Lab** (`Assets/Editor/AnalyticsLab`, Tools ▸ All Aboard ▸ Analytics Lab): plays the real scenes
-  automatically and compares the events sent with what the game state says. Not in builds. It runs on the
+  automatically and compares the events sent with what the game state says. Not in builds. **Out of date:** its Level
+  scenarios still expect one enemy, the Friendly/Aggressive toggle and an escape, so they fail on the run. It runs on the
   `automated-test` profile (`UgsAuthService.TestProfile`): its own player, Cloud Save, local save prefix and
   analytics `userID`. Rules: it never sends an event itself and never writes to the developer's save.
 - **Reference Checker** (`Assets/Editor/ReferenceChecker.cs`, Tools ▸ All Aboard ▸ Check References): lists
@@ -134,7 +148,7 @@ encounter types and audio are planned, not built.
 ## Conventions
 - Code and comments in English.
 - Game code in `Assets/Scripts/Game`, one folder per system: `Core` (Bootstrap, screen flow,
-  safe area), `Ship` (motor, wheel, camera), `World` (ocean), `Encounter`, `Combat`, `UI`
+  safe area), `Run`, `Audio`, `Reminder`, `Ship` (motor, wheel, camera), `World` (ocean), `Encounter`, `Combat`, `UI`
   (screen and HUD scripts) and `Debug` (Editor and dev-build helpers). A new script goes in its
   system's folder; a new system gets a new folder inside `Game`.
 - Services in `Assets/Scripts/Services`, editor tools in `Assets/Editor`, prefabs in

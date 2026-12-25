@@ -61,4 +61,8 @@ public class UgsAnalytics : IAnalyticsService
             Debug.LogWarning($"Analytics: flush failed: {ex.GetType().Name}");
         }
     }
+
+    public void RunEnded(bool won, int wave, int timeSec, bool continueUsed) =>
+    Send(new RunEndedEvent { Won = won, Wave = wave, TimeSec = timeSec, ContinueUsed = continueUsed },
+        AnalyticsEventNames.RunEnded);
 }

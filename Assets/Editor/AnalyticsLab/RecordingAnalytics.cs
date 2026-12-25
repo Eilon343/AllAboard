@@ -41,4 +41,8 @@ public sealed class RecordingAnalytics : IAnalyticsService
             () => _inner.ConfigAssigned(assignmentId, coinsPerLevel));
 
     public void Flush() => _inner.Flush();
+    public void RunEnded(bool won, int wave, int timeSec, bool continueUsed) =>
+    _record(new LabEvent(AnalyticsEventNames.RunEnded, ("won", won), ("wave", wave), ("time_sec", timeSec),
+            ("continue_used", continueUsed)),
+        () => _inner.RunEnded(won, wave, timeSec, continueUsed));
 }

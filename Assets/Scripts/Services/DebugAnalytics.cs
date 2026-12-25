@@ -18,4 +18,6 @@ public class DebugAnalytics : IAnalyticsService
     public void ConfigAssigned(string assignmentId, int coinsPerLevel) =>
         Debug.Log($"Analytics (local): config_assigned assignment_id={assignmentId} coins_per_level={coinsPerLevel}");
     public void Flush() => Debug.Log("Analytics (local): flush, nothing to upload");
+    public void RunEnded(bool won, int wave, int timeSec, bool continueUsed) =>
+    Debug.Log($"Analytics (local): run_ended won={won} wave={wave} time_sec={timeSec} continue_used={continueUsed}");
 }
