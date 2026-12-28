@@ -19,7 +19,7 @@ A few decisions we made while putting together the first version of **All Aboard
 
 **Why:** the run is over, so the ad interrupts nothing, and the player knows exactly what they get. The reward grows with how well they played. Continue already costs 50 coins, and a free one for an ad would take away the main reason to save coins during a run. After a defeat the extra coins can even pay for that Continue.
 
-**Status:** tested in the Editor with the dummy ad, and on an Android phone with Google's test ad: it opens, pays once, and the next ad loads. Not tested yet: closing the ad early, airplane mode, and the reminder after a phone restart. Before a store release we need a consent screen and our own AdMob IDs.
+**Status:** tested in the Editor with the dummy ad, and on an Android phone with Google's test ad: it opens, pays once, and the next ad loads. Airplane mode passed on 2026-12-28. Not tested yet: closing the ad before the reward, and the reminder after a phone restart. Before a store release we need a consent screen and our own AdMob IDs.
 
 **AI:** Claude presented the common ways to do it, wrote the tests and the debug WIN and LOSE buttons, and wrote this entry. We wrote the code, chose what to do, and tested it ourselves on a phone.
 

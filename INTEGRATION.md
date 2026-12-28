@@ -54,6 +54,9 @@ Our Android levels (minimum 29, target 36) already pass what the plugin needs (2
 |---|---|
 | Editor, dummy ad: paid once, only after the ad, off when no ad is ready | Passed (2026-12-25) |
 | Phone: the ad opens, the coins are paid once, the next ad loads | Passed (2026-12-25) |
-| Phone: closing the ad early pays nothing | Not tested yet |
-| Phone: airplane mode, the button stays off | Not tested yet |
-| Clean pull and build on a second computer | Not tested yet |
+| Phone (Dor, 2026-12-28): a full run paid 65 more coins once (393 to 458), and the next ad was ready in a later run | Passed |
+| Phone (Dor, 2026-12-28): leaving the game twice during an ad and coming back, paid once (478 to 498), and the coins were still there after a restart | Passed |
+| Phone: closing the ad before the reward pays nothing | Not tested yet. In our test ads the X appeared only with "Reward granted" |
+| Phone (Dor, 2026-12-28): opened in airplane mode, the button stays grey and taps do nothing. The run bonus is still paid. Back online, the button turned on without a restart | Passed |
+| Phone (Dor, 2026-12-28): the game was closed from the recent apps after "Reward granted", before closing the ad | The 20 coins of the ad were **not** paid. Known limit: Unity is paused during the ad, so the reward waits until the ad closes |
+| Clean pull and build on a second computer | Passed (2026-12-28): fresh clone of `fadf125` on Dor's Windows PC, Unity 6000.6.7f1, development build, installed and opened on a Samsung SM-S936B |

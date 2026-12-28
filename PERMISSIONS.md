@@ -17,6 +17,8 @@ Every permission in the final Android manifest of the game: who added it, why we
 
 The build before the ads was a release build of 2026-12-23 (`feature/haptics-pause`, `c4bce6c`), with five permissions.
 
+**Checked again on 2026-12-28:** a development build from a fresh clone of `fadf125`, on Dor's computer. Its merged manifest has the same twelve permissions, on the same lines.
+
 `Library` is not in Git. To check again, make an Android build and open these two files.
 
 ## How the manifest is built
