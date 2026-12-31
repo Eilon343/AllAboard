@@ -7,6 +7,7 @@ public class EconomyConfig : ScriptableObject
     public int coinsPerLevel = 20;
     public int dailyGift = 50;
     public int plunderReward = 5;
+    public int adCoinMultiplier = 2;   // a rewarded ad multiplies the coins of the run
 
     [Header("Sinks")]
     public int continuePrice = 50;

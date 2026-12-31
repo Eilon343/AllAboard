@@ -23,7 +23,7 @@ are off; if they come back, they get a `choice` parameter then, not now.
 | `level_started` | The player taps Play and the Level screen opens | `upgrade_level` (int): HP upgrade level at the start<br>`coins` (int): coins the player holds | How many players start a run, and how far upgraded are they? |
 | `encounter_started` | An enemy ship appears and its fight begins, once per ship | `time_sec` (int): seconds from `level_started` to this fight | How far into a run do players get? |
 | `encounter_completed` | A fight ends (won: enemy sunk; lost: player sunk) | `won` (bool)<br>`time_sec` (int): seconds from `encounter_started` to the result<br>`player_hp_left` (int): player HP at the end (0 when lost)<br>`upgrade_level` (int) | Is combat too hard or too easy? Do upgrades change the win rate and fight length? |
-| `coins_earned` | Coins are added: for every sunk ship, and once for winning the run | `amount` (int): coins added<br>`source` (string): `ship` (a sunk ship) or `run_win` (all waves won). `combat_win` was the old single fight | Is the economy balanced: how fast do coins come in? |
+| `coins_earned` | Coins are added: for every sunk ship, once for winning the run, and once for a watched rewarded ad | `amount` (int): coins added<br>`source` (string): `ship` (a sunk ship), `run_win` (all waves won) or `ad_double` (the reward for watching an ad on the result screen). `combat_win` was the old single fight | Is the economy balanced: how fast do coins come in, and do players watch the ad? |
 | `upgrade_bought` | A purchase succeeds (`UpgradeButton.Buy`) | `upgrade_id` (string): `hp`<br>`new_level` (int)<br>`price` (int)<br>`coins_left` (int) | Does anyone use the upgrades, and after how many runs? |
 | `run_ended` | The Victory or Defeat screen shows | `won` (bool): all waves won<br>`wave` (int): the wave the run ended in, 1 to 5<br>`time_sec` (int): seconds from `level_started`, without pauses<br>`continue_used` (bool): the player had already paid for Continue in this run | How far do players get, how long is a run, and do they pay to continue? |
 | `level_quit` | The player leaves Level for Home before the run has a result | `time_sec` (int): seconds from `level_started`<br>`had_encounter` (bool): a fight had started in this run | Where do players give up in the middle of a run? |
@@ -42,6 +42,9 @@ Event Manager types: C# `int` → Integer, `string` → String, `bool` → Boole
   twice: first with `continue_used` false, then true. To count runs, count only the ones with `continue_used` false.
 - **Not measured yet:** the wave of a run that was quit and the booster picked send no event, and Continue sends no
   coin event. The coins paid for Continue are therefore missing from any coin balance made from these events.
+- `ad_double` is sent when the reward is paid, at most once per run. An ad offered but not watched, closed early or
+  not loaded sends nothing, so we cannot yet say what share of players who saw the offer took it.
+- The debug WIN and LOSE buttons (Editor and development builds) end a real run, so their events look like real play.
 - `config_assigned` is sent only when the config came from Remote Config now (origin `Remote`).
   When the player is in no override, `assignment_id` is the value the SDK gives (it can be empty).
 
