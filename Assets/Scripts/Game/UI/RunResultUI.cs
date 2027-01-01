@@ -12,11 +12,12 @@ public class RunResultUI : MonoBehaviour
     [SerializeField] private Button continueButton;
     [SerializeField] private TMP_Text continueLabel;
 
-    public void ShowVictory(int shipCoins, int bonus)
+    public void ShowVictory(int shipCoins, int bonus, Action endless)
     {
-        continueButton.gameObject.SetActive(false);
         resultText.text = $"<size=150%><color=#8BDAA0>VICTORY</color></size>\n\n" +
         $"Ships: {shipCoins}\nRun bonus: {bonus}\n<color=#FFCF77>+{shipCoins + bonus} coins</color>";
+        continueButton.gameObject.SetActive(true);
+        SetButton("Endless", true, endless);
         gameObject.SetActive(true);
     }
 
@@ -26,14 +27,19 @@ public class RunResultUI : MonoBehaviour
         resultText.text = $"<size=150%><color=#FF7777>DEFEAT</color></size>\n\n" +
         $"<color=#FFCF77>+{shipCoins} coins</color>";
         continueButton.gameObject.SetActive(offerContinue);
-        continueButton.interactable = canPay;
-        continueLabel.text = $"Continue - {price}";
+        SetButton($"Continue - {price}", canPay, continued);
+        gameObject.SetActive(true);
+    }
+
+    private void SetButton(string text, bool canPress, Action pressed)
+    {
+        continueLabel.text = text;
+        continueButton.interactable = canPress;
         continueButton.onClick.RemoveAllListeners();
         continueButton.onClick.AddListener(() =>
         {
             gameObject.SetActive(false);
-            continued();
+            pressed();
         });
-        gameObject.SetActive(true);
     }
 }

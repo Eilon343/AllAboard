@@ -12,5 +12,10 @@ public class WaveLabelUI : MonoBehaviour
     {
         Show();
     }
-    private void Show() => label.text = $"Wave {run.WaveIndex + 1}/{Services.Config.Run.WaveCount}";
+    private void Show()
+    {
+        int wave = run.WaveIndex + 1;
+        int count = Services.Config.Run.WaveCount;
+        label.text = wave > count ? $"Wave {wave}" : $"Wave {wave}/{count}";
+    }
 }

@@ -22,6 +22,7 @@ public class RunManager : MonoBehaviour
     public bool IsRunOver {  get; private set; }
     public bool IsLost { get; private set; }
     public bool ContinueUsed { get; private set; }
+    public bool IsEndless { get; private set; }
     public int WaveIndex { get; private set; }
     public int ShipIndex { get; private set; }
     public event Action WaveChanged;
@@ -53,7 +54,7 @@ public class RunManager : MonoBehaviour
     private void SpawnShip()
     {
         RunConfig run = Services.Config.Run;
-        EnemyType enemyType = run.waves[WaveIndex].ships[ShipIndex];
+        EnemyType enemyType = run.GetWave(WaveIndex).ships[ShipIndex];
         float angle = player.Body.rotation + UnityEngine.Random.Range(-run.spawnArcDegrees, run.spawnArcDegrees);
         Vector2 direction = Quaternion.Euler(0f, 0f, angle) * Vector2.up;
         Vector2 position = player.Body.position + direction * run.spawnDistance;
@@ -89,21 +90,40 @@ public class RunManager : MonoBehaviour
         pool.Release(sunk);
 
         ShipIndex++;
-        if (ShipIndex < run.waves[WaveIndex].ships.Length) //more ships in the wave
+        if (ShipIndex < run.GetWave(WaveIndex).ships.Length) //more ships in the wave
         {
             SpawnShip();
             yield break;
         }
-        if (WaveIndex == run.WaveCount -1) //last wave
+        if (!IsEndless && WaveIndex == run.WaveCount - 1) //last wave
         {
             EndRun(true);
             yield break;
         }
+        if (IsEndless)
+            player.Health.AddHP(Mathf.RoundToInt(player.Health.MaxHp * run.endlessHealPrecent));
+
+        yield return NextWave();
+    }
+
+    private IEnumerator NextWave()
+    {
         yield return ChooseBooster();
-        yield return new WaitForSeconds(run.breathSeconds);
+        yield return new WaitForSeconds(Services.Config.Run.breathSeconds);
         StartWave(WaveIndex + 1);
     }
 
+    //From the Victory screen: full HP, a booster, and on to wave 6.
+    public void EnterEndless()
+    {
+        if (!IsRunOver || IsLost || IsEndless) return;//only after a win, and only once
+
+        IsEndless = true;
+        IsRunOver = false;
+        _plunder = 0;
+        player.Revive();//full hp 
+        StartCoroutine(NextWave());
+    }
     private IEnumerator ChooseBooster()
     {
         bool picked = false;
@@ -137,13 +157,14 @@ public class RunManager : MonoBehaviour
         if (IsRunOver) return;   // the bonus is paid once
         IsRunOver = true;
         IsLost = !won;
-        Services.Analytics?.RunEnded(won, WaveIndex + 1, (int)Time.timeSinceLevelLoad, ContinueUsed);
+        if (!IsEndless)
+            Services.Analytics?.RunEnded(won, WaveIndex + 1, (int)Time.timeSinceLevelLoad, ContinueUsed);
 
         EconomyConfig economy = Services.Config.Economy;
         if (won)
         {
             Pay(economy.coinsPerLevel, "run_win", player.transform.position);
-            resultUI.ShowVictory(_plunder, economy.coinsPerLevel);
+            resultUI.ShowVictory(_plunder, economy.coinsPerLevel, EnterEndless);
             return;
         }
         int price = economy.continuePrice;

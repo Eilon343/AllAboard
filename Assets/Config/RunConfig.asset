@@ -30,4 +30,42 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 1b175f497947fb54eb14fe19652452ee, type: 2}
   - ships:
     - {fileID: 11400000, guid: 78d0f220a886c67478729a07ddd27301, type: 2}
+  introSeconds: 1.5
   breathSeconds: 1.5
+  endlessWaves:
+  - ships:
+    - {fileID: 11400000, guid: 06055448f9a19d14d93958132705d507, type: 2}
+    - {fileID: 11400000, guid: 1b175f497947fb54eb14fe19652452ee, type: 2}
+  - ships:
+    - {fileID: 11400000, guid: 06055448f9a19d14d93958132705d507, type: 2}
+    - {fileID: 11400000, guid: 1b175f497947fb54eb14fe19652452ee, type: 2}
+  - ships:
+    - {fileID: 11400000, guid: 06055448f9a19d14d93958132705d507, type: 2}
+    - {fileID: 11400000, guid: 1b175f497947fb54eb14fe19652452ee, type: 2}
+  - ships:
+    - {fileID: 11400000, guid: 06055448f9a19d14d93958132705d507, type: 2}
+    - {fileID: 11400000, guid: 1b175f497947fb54eb14fe19652452ee, type: 2}
+  - ships:
+    - {fileID: 11400000, guid: 78d0f220a886c67478729a07ddd27301, type: 2}
+  - ships:
+    - {fileID: 11400000, guid: 1b175f497947fb54eb14fe19652452ee, type: 2}
+    - {fileID: 11400000, guid: 1b175f497947fb54eb14fe19652452ee, type: 2}
+  - ships:
+    - {fileID: 11400000, guid: 1b175f497947fb54eb14fe19652452ee, type: 2}
+    - {fileID: 11400000, guid: 1b175f497947fb54eb14fe19652452ee, type: 2}
+  - ships:
+    - {fileID: 11400000, guid: 1b175f497947fb54eb14fe19652452ee, type: 2}
+    - {fileID: 11400000, guid: 1b175f497947fb54eb14fe19652452ee, type: 2}
+  - ships:
+    - {fileID: 11400000, guid: 1b175f497947fb54eb14fe19652452ee, type: 2}
+    - {fileID: 11400000, guid: 1b175f497947fb54eb14fe19652452ee, type: 2}
+  - ships:
+    - {fileID: 11400000, guid: 1b175f497947fb54eb14fe19652452ee, type: 2}
+    - {fileID: 11400000, guid: 78d0f220a886c67478729a07ddd27301, type: 2}
+  endlessLoopStart: 5
+  endlessHealPrecent: 0.2
+  repairPercent: 0.4
+  damageBoost: 0.2
+  reloadBoost: 0.15
+  speedBoost: 0.1
+  rangeBoost: 1
