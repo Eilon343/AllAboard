@@ -195,6 +195,7 @@ The Mechanics Lab is a separate experimental environment. Not all demonstrated m
 - Real cannonballs, with a small aim assist for the player.
 - Sink the enemy for coins, or escape by staying out of range for a few seconds.
 - The camera zooms out to keep both ships on screen; hit flash, sinking effect and an enemy health bar.
+- Ships leave a wake in the sea, hits throw wood chips, misses splash, and a sinking ship breaks apart, each with its sound.
 - Every combat number lives in `CombatConfig`. Combat decisions: [`DECISIONS.md`](DECISIONS.md) (2026-12-05, 2026-12-18).
 
 ## Post-Milestone 4 — Active Development

@@ -3,6 +3,27 @@
 
 A few decisions we made while putting together the first version of **All Aboard!**. We're keeping this log short and adding to it as we actually make choices.
 
+## 2027-01-02 — Game feel: the wake, hits, misses and sinking
+
+**Problem:** the fights worked but felt flat. A ball that hit and a ball that missed looked almost the same, a sunk ship only faded away, and the ships did not seem to touch the water.
+
+**Options for the wake:** a white line behind the ship / foam particles / a trail that bends the sea itself.
+
+**Chose:**
+- **The wake bends the sea.** A Trail Renderer with our own shader, which draws the sea tile again, slightly moved, with two soft lines. Our first version was a white ribbon and looked bad; the second was too strong, so this is the calm one.
+- **Every ball says what it did.** Wood chips and a knock on a hit, a ring, drops and a quieter splash on a miss. One set of particle systems on `CannonBallPool` serves all the balls.
+- **Sinking is a moment.** Planks, rings, a crack and a slow turn, and the camera stays on the ship for 1.6 seconds.
+- **The compass shows an enemy.** A skull in the middle of the needle.
+- **No slow motion.** It would share `Time.timeScale` with the pause menu and the cards, and the sinking already felt complete.
+
+**Why:** the player should read the fight without looking at numbers.
+
+**Status:** tested in the Editor. The wake, the compass and the hit and miss effects were also checked on a phone by Eilon. Not checked on a phone yet: the three new sounds, the sinking effect and the camera that stays on the sunk ship. Before a store release, confirm that the ElevenLabs plan allows commercial use.
+
+**AI:** Claude wrote the wake shader, built the sinking particles and the splash sprites, cut the sounds and wrote the tests and this entry. Eilon wrote the game code, built the other particles, made the skull and the sounds with AI tools, did the wiring and chose the look.
+
+**Who:** Eilon.
+
 ## 2026-12-25 — The rewarded ad: double the coins of the run
 
 **Problem:** Milestone 9 asks for one rewarded ad that pays coins. The player should choose it, and it must not get in the way of a run that lasts one to three minutes.
