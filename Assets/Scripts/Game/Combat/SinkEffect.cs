@@ -10,6 +10,9 @@ public sealed class SinkEffect : MonoBehaviour
 {
     [SerializeField] private float sinkSeconds = 1.5f;
     [SerializeField] private float endScale = 0.6f; // part of the starting size
+    [SerializeField] private ParticleSystem burst;
+    [SerializeField] private float spinDegrees = 40f;
+    [SerializeField] private AudioSource sinkSound;
 
     private ShipCombatant _ship;
     private SpriteRenderer _spriteRenderer;
@@ -35,6 +38,9 @@ public sealed class SinkEffect : MonoBehaviour
 
     private void OnSunk(ShipCombatant ship)
     {
+        burst.Play();
+        sinkSound.Play();
+        _ship.Body.angularVelocity = spinDegrees;
         _sink = StartCoroutine(Sink());
     }
 
@@ -42,6 +48,7 @@ public sealed class SinkEffect : MonoBehaviour
     {
         if (_sink != null) StopCoroutine(_sink);
         _sink = null;
+        _ship.Body.angularVelocity = 0f;
         transform.localScale = _startScale;
         _spriteRenderer.color = _startColor;
     }

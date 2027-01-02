@@ -30,7 +30,10 @@ public class CannonBall : MonoBehaviour
     {
         // has the ball flown its full range?
         if (Vector2.Distance(_start, _rigidbody.position) >= _range)
+        {
+            _pool.PlaySplash(_rigidbody.position);
             ReturnToPool();
+        }
     }
 
     private void OnTriggerEnter2D(Collider2D other)
@@ -43,6 +46,7 @@ public class CannonBall : MonoBehaviour
         ShipCombatant otherCombatant = otherBody.GetComponent<ShipCombatant>();
         if (otherCombatant == null || otherCombatant.Team == _team) return;   // no combatant, nothing to do
         otherCombatant.TakeHit(_damage);
+        _pool.PlayHit(_rigidbody.position);
         ReturnToPool();
     }
 
