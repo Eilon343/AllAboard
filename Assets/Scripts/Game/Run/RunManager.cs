@@ -89,8 +89,8 @@ public class RunManager : MonoBehaviour
         RunConfig run = Services.Config.Run;
         ShipCombatant sunk = combat.Enemy;
         yield return new WaitForSeconds(run.delayAfterSink);
+        combat.ReleaseCamera();
         pool.Release(sunk);
-
         ShipIndex++;
         if (ShipIndex < run.waves[WaveIndex].ships.Length) //more ships in the wave
         {

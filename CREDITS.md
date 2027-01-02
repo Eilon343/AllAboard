@@ -42,6 +42,7 @@ then imported into Unity. Used by the Level HUD compass, the enemy health bar an
 | Compass dial | `Assets/Sprites/UI/Compass/IMG_CompassDial.png` |
 | Compass needle | `Assets/Sprites/UI/Compass/IMG_CompassArrow.png` |
 | Compass cap | `Assets/Sprites/UI/Compass/IMG_CompassCap.png` |
+| Compass skull badge (the enemy) | `Assets/Sprites/UI/Compass/IMG_CompassSkull.png` |
 | Health bar frame | `Assets/Sprites/UI/EnemyHealthBar/IMG_HealthFrame.png` |
 | Health bar fill | `Assets/Sprites/UI/EnemyHealthBar/IMG_HealthFill.png` |
 | Enemy ship, weak: skiff | `Assets/Sprites/Ship/Enemies/Weak/IMG_ENEMY_SKIFF.png` |
@@ -52,7 +53,7 @@ then imported into Unity. Used by the Level HUD compass, the enemy health bar an
 | Reminder popup panel | `Assets/Sprites/UI/Home/PNL_Reminder.png` |
 | Reminder bell icon | `Assets/Sprites/UI/Home/ICO_Reminder.png` |
 
-The two reminder images (Milestone 8) were generated on a flat green background, which Claude Code removed with a script; `PNL_Settings.png` was the style reference.
+The two reminder images (Milestone 8) were generated on a flat green background, which Claude Code removed with a script; `PNL_Settings.png` was the style reference. The green background of the skull badge was removed the same way.
 
 Classification: original project-specific, AI-generated artwork.
 
@@ -64,6 +65,17 @@ Drawn by Claude (Anthropic) for this project (Milestone 8).
 |---|---|
 | Vibration on | `Assets/Sprites/UI/Icons/ICO_VibrationOn.png` |
 | Vibration off | `Assets/Sprites/UI/Icons/ICO_VibrationOff.png` |
+
+Classification: original project-specific, AI-generated artwork.
+
+### Water splash sprites
+
+Drawn with a script by Claude (Anthropic) for this project.
+
+| Asset | Path |
+|---|---|
+| Splash ring | `Assets/Sprites/Combat/IMG_SplashRing.png` |
+| Splash drop | `Assets/Sprites/Combat/IMG_SplashDrop.png` |
 
 Classification: original project-specific, AI-generated artwork.
 
@@ -87,6 +99,9 @@ Classification: original project-specific, AI-generated music.
 |---|---|---|---|---|
 | A coin reaches the counter | Coin clink ("Clink #4") | `Assets/Audio/SFX/Coins/Coin_Gather.wav` | [CreatorAssets - Coin Sound Effects](https://creatorassets.com/audio/coins-clink/) | CC0 1.0, public domain ([terms](https://creatorassets.com/legal)). No attribution required. The quiet first 0.13 s was cut. |
 | A cannon fires | Single cannon shot | `Assets/Audio/SFX/Ship/Cannon/Single_cannon_shot.wav` | ElevenLabs sound effects, added by Eilon; cut to 1.2 s with a fade-out | [ElevenLabs terms](https://elevenlabs.io/sound-effects-terms). Commercial use depends on the account plan (to confirm), and the raw file may not be shared on its own. |
+| A cannonball hits a ship | Short punchy wooden hit | `Assets/Audio/SFX/Ship/Impact/Wood_Hit.wav` | ElevenLabs sound effects, added by Eilon; cut to 0.5 s with a fade-out | Same as the cannon shot. |
+| A cannonball misses | Short water splash | `Assets/Audio/SFX/Ship/Impact/Water_Splash.wav` | ElevenLabs sound effects, added by Eilon; cut to 0.6 s with a fade-out | Same as the cannon shot. |
+| A ship sinks | Wooden ship breaking | `Assets/Audio/SFX/Ship/Impact/Ship_Sink.wav` | ElevenLabs sound effects, added by Eilon; cut to 1.8 s with a fade-out | Same as the cannon shot. |
 
 ## Fonts and bundled resources
 

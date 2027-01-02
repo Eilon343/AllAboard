@@ -52,9 +52,10 @@ public sealed class CombatEncounter : MonoBehaviour
 
     private void End(bool won)
     {
+        //after a win the camera stays on the sinking ship until ReleaseCamera
+        if (!won) ReleaseCamera();
         if (CurrentState != State.Fighting) return; //already eneded or no fight yet
         CurrentState = State.Over;
-        cameraFollow.Focus = null;
         SetFiring(playerBroadsides, Enemy, false);
         SetFiring(_enemyBroadsides, player, false);
         _pilot.Hunting = false;
@@ -78,4 +79,6 @@ public sealed class CombatEncounter : MonoBehaviour
         if (Enemy != null)
             Enemy.Sunk -= OnEnemySunk;
     }
+
+    public void ReleaseCamera() => cameraFollow.Focus = null;
 }

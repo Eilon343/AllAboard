@@ -86,6 +86,11 @@ Sailing physics, modular ship parts, more encounter types and most sound effects
   Pull back manoeuvres (`Assets/Prefabs/Combat/EncounterShip.prefab`). Enemy broadsides lock their
   aim and blink (`BroadsideWarning`) before firing. `ShipCombatant.Damaged` reports each hit;
   `HitFlash`, `DamageNumbers` (pooled by `DamageNumberPool`) and `ShakeOnHit` listen to it.
+  `CannonBallPool` also plays what a ball does at its end: `PlayHit` (wood chips, sound) and `PlaySplash` (ring, drops, sound).
+  `SinkEffect` plays the ship's own `SinkBurst.prefab` (planks, rings, drops, sound) and turns the ship as it fades; the
+  camera stays on a sunk enemy until `RunManager` calls `CombatEncounter.ReleaseCamera()`.
+  `ShipTrail` (`Game/Ship`, prefab `ShipTrail`) is the wake behind both ships: a Trail Renderer whose shader
+  (`ShipTrail.shader`) redraws the sea tile bent, so its tile and size must match the ocean's.
   `EncounterShip` keeps the Friendly popup and its `EncounterResultUI` behind `_friendly` (off).
   `ShipCameraFollow` frames the free area between the HUD and the wheel: `Focus`
   zooms out to keep both ships on screen in a fight, and stays on the player when both do not fit; `Shake` adds
